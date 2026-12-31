@@ -1,7 +1,7 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": {
-    "types": ["node", "@cloudflare/workers-types"]
+    "types": ["node", "vite/client", "@cloudflare/workers-types"]
   },
   "include": ["tests", "*.config.ts"]
 }

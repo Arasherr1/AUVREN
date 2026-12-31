@@ -6,7 +6,15 @@ import { ArrowRight, WifiOff } from 'lucide-react'
 import type { Account } from '../shared/core'
 import type { Markets } from '../shared/engine'
 import { api, AppContext, type Page, useData } from './app'
-import { connectBack, preferences, setupViewport, telegram, inTelegram, feedback } from './telegram'
+import {
+  connectBack,
+  preferences,
+  setupViewport,
+  telegram,
+  inTelegram,
+  feedback,
+  nativeTelegram,
+} from './telegram'
 import { Brand, Glyph, State } from './ui'
 import Toast from './motion/toast'
 import SegmentedControl from './motion/segmented-control'
@@ -170,6 +178,7 @@ function Workspace({ initial, signedOut }: { initial: Account; signedOut: () => 
   )
 }
 async function session() {
+  if (nativeTelegram) return api<Account>('/api/auth/telegram', {})
   if (inTelegram) {
     if (!telegram?.initData) throw Error('Telegram could not connect. Reopen the Mini App.')
     return api<Account>('/api/auth/telegram', { initData: telegram.initData })
@@ -209,7 +218,7 @@ function App() {
         ) : (
           <>
             <h1>Session ended</h1>
-            {inTelegram ? (
+            {inTelegram || nativeTelegram ? (
               <p>Close and reopen AUVREN from Telegram to sign in again.</p>
             ) : (
               <button className="primary" onClick={start}>

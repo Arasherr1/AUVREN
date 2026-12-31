@@ -1,7 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react'
 import type { Account } from '../shared/core'
 import type { Asset } from '../shared/engine'
-import { inTelegram } from './telegram'
+import { api } from './transport'
+export { api, ApiError } from './transport'
 
 export type Page =
   'home' | 'trade' | 'portfolio' | 'ai' | 'auv' | 'markets' | 'notifications' | 'account'
@@ -24,59 +25,6 @@ export function useApp() {
   return state
 }
 
-export class ApiError extends Error {
-  constructor(
-    message: string,
-    readonly status: number,
-    readonly code: string,
-  ) {
-    super(message)
-  }
-}
-// A tab keeps its expected account only in memory. Cookie rotation in a
-// different tab must invalidate this view before it can act on the new user.
-let expectedAccount = ''
-export async function api<T>(path: string, body?: object, method = body ? 'POST' : 'GET'): Promise<T> {
-  if (!path.startsWith('/api/')) throw Error('Unknown API path')
-  const controller = new AbortController()
-  const timer = setTimeout(() => controller.abort(), path === '/api/ai' ? 25000 : 12000)
-  try {
-    const response = await fetch(path, {
-      method,
-      credentials: 'same-origin',
-      cache: 'no-store',
-      redirect: 'error',
-      headers: {
-        'X-Auvren': '1',
-        ...(!path.startsWith('/api/auth/') ? { 'X-Auvren-Account': expectedAccount } : {}),
-        'X-Auvren-Mode': inTelegram ? 'telegram' : 'demo',
-        ...(body ? { 'Content-Type': 'application/json' } : {}),
-      },
-      body: body ? JSON.stringify(body) : undefined,
-      signal: controller.signal,
-    })
-    const payload = await response.json().catch(() => null)
-    if (!response.ok || !payload || !('data' in payload)) {
-      if (response.status === 401 && !path.startsWith('/api/auth/'))
-        window.dispatchEvent(new Event('sessionexpired'))
-      throw new ApiError(
-        payload?.error?.message ??
-          (response.status === 429
-            ? 'Too many requests. Try again shortly.'
-            : 'Service unavailable. Please try again.'),
-        response.status,
-        payload?.error?.code ?? 'unavailable',
-      )
-    }
-    if (path.startsWith('/api/auth/')) expectedAccount = payload.data.id
-    return payload.data
-  } catch (e) {
-    if (e instanceof ApiError) throw e
-    throw new Error('Connection interrupted. Check your connection and try again.')
-  } finally {
-    clearTimeout(timer)
-  }
-}
 export function useData<T>(path: string | null) {
   const [version, update] = useState(0)
   const [result, setResult] = useState<{

@@ -1,4 +1,20 @@
+export interface EndpointFailure {
+  type?: string
+  status?: number
+  message?: string
+  parameters?: { status?: number; code?: string }
+}
+
+export interface Serverless {
+  call(
+    name: string,
+    input: { method: string; path: string; body: object; account: string; session: string },
+    callback: (error: EndpointFailure | null, result: unknown) => void,
+  ): void
+}
+
 interface WebApp {
+  Serverless?: Serverless
   initData: string
   ready(): void
   close(): void
@@ -21,6 +37,10 @@ declare global {
   }
 }
 export const telegram = window.Telegram?.WebApp
+export function nativeTarget(mode: string, host: string) {
+  return mode === 'telegram' || /^app[0-9]+\.tgcloud\.ai$/i.test(host)
+}
+export const nativeTelegram = nativeTarget(import.meta.env.MODE, location.hostname)
 export const inTelegram = !!telegram?.initData || /(?:^#|&)tgWebAppData=/.test(location.hash)
 let haptics = true
 export function preferences(enabled: boolean, language: string) {
