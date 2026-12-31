@@ -8,6 +8,7 @@ const result = await build({
   platform: 'neutral',
   format: 'esm',
   target: 'es2022',
+  minify: true,
   outfile: 'tgcloud/lib/auvren.js',
   metafile: true,
   logLevel: 'info',
