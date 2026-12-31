@@ -118,6 +118,8 @@ function MessageHistory({
 function Chat({ initial }: { initial: Workspace }) {
   const { symbol, assets, setSymbol } = useApp()
   const [workspace, setWorkspace] = useState(initial)
+  const [consent, setConsent] = useState(false)
+  const offerGemma = (workspace.gemmaRemaining ?? 0) > 0
   const [history, setHistory] = useState(false)
   const [thread, setThread] = useState<Conversation>()
   const [draft, setDraft] = useState('')
@@ -152,7 +154,12 @@ function Chat({ initial }: { initial: Workspace }) {
     setPrompt(question)
     setDraft('')
     void send.run(async () => {
-      const body = { question, symbol, conversationId: thread?.id }
+      const body = {
+        question,
+        symbol,
+        conversationId: thread?.id,
+        ...(offerGemma && consent && { useGemma: true }),
+      }
       const payload = JSON.stringify(body)
       // If a reply was lost, retry the same request without spending the quota twice.
       if (retry.current?.payload !== payload) retry.current = { payload, id: requestId() }
@@ -217,6 +224,25 @@ function Chat({ initial }: { initial: Workspace }) {
           <History size={22} />
         </button>
       </div>
+      {offerGemma && (
+        <label className="row sec-option sec-gemma card">
+          <span>
+            <strong>Use Gemma 4</strong> · {workspace.gemmaRemaining} left today
+            <span id="gemma-privacy">
+              Cloudflare receives your question and simulated figures. Leave out personal details.
+            </span>
+          </span>
+          <input
+            type="checkbox"
+            role="switch"
+            aria-label="Use Gemma 4"
+            aria-describedby="gemma-privacy"
+            disabled={send.pending}
+            checked={consent}
+            onChange={(event) => setConsent(event.target.checked)}
+          />
+        </label>
+      )}
       {!inThread ? (
         <>
           {asset && <Briefing asset={asset} />}
@@ -276,8 +302,9 @@ function Chat({ initial }: { initial: Workspace }) {
               ) : (
                 <>
                   <strong>{message.source === 'ai' ? 'AI generated' : 'Rule-based explanation'}</strong>
-                  <Suspense fallback={<p>{message.text}</p>}>
+                  <Suspense fallback={<p dir="auto">{message.text}</p>}>
                     <Markdown
+                      components={{ p: ({ children }) => <p dir="auto">{children}</p> }}
                       skipHtml
                       allowedElements={[
                         'p',
@@ -324,6 +351,7 @@ function Chat({ initial }: { initial: Workspace }) {
         }}
       >
         <input
+          dir="auto"
           aria-label="Ask Auvren"
           placeholder="Ask Auvren…"
           value={draft}

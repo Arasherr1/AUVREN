@@ -2,7 +2,7 @@
 
 A mobile-first Telegram Mini App for learning how markets, portfolio exposure and order costs interact. All 13 market feeds, orders, cash and holdings are simulations. AUV is an internal learning credit with no cash value. It is non-transferable and cannot be purchased, traded, converted or withdrawn.
 
-The primary launch target is [Telegram Serverless](https://core.telegram.org/bots/serverless). Telegram hosts the English React app, verifies calls to its endpoint and provides the bot's SQLite database and cache. No Cloudflare account, domain, Bot API token or external model is required for this target. The app gives clearly labeled rule-based explanations with server-calculated market and portfolio context.
+The primary launch target is [Telegram Serverless](https://core.telegram.org/bots/serverless). Telegram hosts the English React app, verifies calls to its endpoint and provides the bot's SQLite database and cache. The default app needs no external account for inference. It explains simulated markets and portfolios using local rules. Operators can [enable Gemma 4 on Workers Free](docs/AI.md) through Telegram's server-side HTTP client. The user chooses whether to share their current question and simulated figures.
 
 ## Build and test for Telegram
 
@@ -36,7 +36,7 @@ The standalone demo creates its own account. It lasts up to seven days and is de
 
 - Open **Markets** from Home, filter by category and star an asset. Open its row for detail and trading. Scrub the chart, change period, toggle candles and the moving average, or expand the chart.
 - Enter a USD amount or switch the input to asset quantity. A 60-second server quote shows the total and fee. Confirm a practice buy, inspect Portfolio, then sell using Max. A new practice account starts with $10,000.
-- Use **AI** for a chart explanation, RSI, portfolio summary or position risk. Each response indicates its source. The browser demo always uses educational rules.
+- Use **AI** for a chart explanation, RSI, portfolio summary or position risk. If enabled, turn on **Use Gemma 4** to request an AI explanation. Each response indicates its source. The browser demo always uses educational rules.
 - In **AUV**, complete a lesson and use 15 credits for an additional volatility comparison. Rewards are granted once per account and lesson.
 - Use the avatar for settings, data management and sign-out. The bell opens the latest 50 notifications. The language setting chooses US or UK English date formatting.
 

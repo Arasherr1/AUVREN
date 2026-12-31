@@ -1,12 +1,15 @@
 import type { Account } from '../shared/core'
 import { ApiError, fields, invalid } from '../worker/http'
-import { balance, community, initialCommunity, tradeNotice, unread } from './community'
+import { balance, community, initialCommunity, tradeNotice, unread, workspace } from './community'
+import { openGemma, type Lesson, type ModelRuntime } from './gemma'
 import { initialTrading, trade, portfolio } from './engine'
 import { create, load, store, uuid, type Database, type State } from './store'
 
-interface Runtime {
+interface Runtime extends ModelRuntime {
   db: Database
-  cache: { incr(key: string, by: number, options: { ttl: number }): Promise<number> }
+  cache: ModelRuntime['cache'] & {
+    incr(key: string, by: number, options: { ttl: number }): Promise<number>
+  }
 }
 
 const launchWindow = 300_000
@@ -57,7 +60,8 @@ function visible(id: string, state: State, user: ReturnType<typeof profile>): Ac
   }
 }
 
-async function handle({ db, cache }: Runtime, input: unknown, init: unknown) {
+async function handle(runtime: Runtime, input: unknown, init: unknown) {
+  const { db, cache } = runtime
   const user = profile(init, Date.now())
   const { owner, issued } = user
   if (!isRecord(input)) invalid()
@@ -92,6 +96,7 @@ async function handle({ db, cache }: Runtime, input: unknown, init: unknown) {
     fields(body)
   if (route === 'GET /api/health') return { ok: true }
 
+  let completed: { id: string; answer?: string; ready: boolean } | undefined
   // The same signed launch can refresh only in the original tab. A newer
   // launch rotates the session and invalidates previous launches atomically.
   for (let attempt = 0; attempt < 5; attempt++) {
@@ -132,14 +137,52 @@ async function handle({ db, cache }: Runtime, input: unknown, init: unknown) {
       if (await current.save(state)) return { ok: true }
       continue
     }
+    // Re-read after inference. Only the original launch can update this
+    // exchange. A clear, deletion, logout or concurrent order must win.
+    if (completed) {
+      if (now >= issued + lifetime) throw expired()
+      const { id, answer } = completed
+      const entry = state.community.threads.flatMap((t) => t.exchanges).find((e) => e.requestId === id)
+      if (entry && answer) {
+        entry.answer = answer
+        entry.source = 'ai'
+        if (!(await current.save(state))) continue
+      }
+      const result = workspace(state.community, Math.floor(now / 86_400_000), completed.ready)
+      if (!answer) result.status = 'Gemma unavailable · Used a rule-based lesson'
+      return result
+    }
+    const model = path === '/api/ai' ? await openGemma(runtime) : undefined
+    let pending: Lesson | undefined
     const data = /^\/api\/(markets|watchlist|orders|portfolio)(?:[/?]|$)/.test(path)
       ? await trade(state.trading, method, path, body, now, current.ledger)
-      : await community(state.community, method, path, body, now, () =>
-          portfolio(state.trading, now, current.ledger),
+      : await community(
+          state.community,
+          method,
+          path,
+          body,
+          now,
+          () => portfolio(state.trading, now, current.ledger),
+          model
+            ? (lesson) => {
+                pending = lesson
+              }
+            : undefined,
         )
     const fill = current.appended()
     if (fill) tradeNotice(state.community, fill.order)
-    if (method === 'GET' || (await current.save(state))) return data
+    if (method !== 'GET' && !(await current.save(state))) continue
+    if (!pending || !model) return data
+    // Only the winner of the first commit can issue a provider request.
+    const reply = await model.generate(pending)
+    completed = {
+      id: pending.requestId,
+      answer: reply ? reply + pending.extra : undefined,
+      ready: model.ready(),
+    }
+    // A fresh five-attempt budget for the second write. The completed
+    // branch above can only retry persistence, never generation.
+    attempt = -1
   }
   throw new ApiError(409, 'BUSY', 'Account updated. Please try again.')
 }

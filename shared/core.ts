@@ -72,6 +72,7 @@ export interface Conversation {
 export interface Intelligence {
   conversations: Conversation[]
   mode: 'rules' | 'ai'
+  gemmaRemaining?: number
   remaining: number
   dailyLimit: number
   deepDive: boolean
