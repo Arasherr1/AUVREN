@@ -1,0 +1,3 @@
+# Optional for local Telegram verification. Copy to ignored .dev.vars.
+# Use a dedicated development bot. Keep production secrets in Workers Secrets.
+BOT_TOKEN=

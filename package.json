@@ -13,11 +13,13 @@
     "db": "wrangler d1 migrations apply auvren --local",
     "build": "vite build",
     "dry-run": "wrangler deploy --dry-run",
-    "check": "tsc --noEmit && tsc -p tsconfig.worker.json",
+    "check": "tsc --noEmit && tsc -p tsconfig.worker.json && tsc -p tsconfig.tests.json",
     "lint": "eslint .",
-    "test": "vitest run",
-    "e2e": "playwright test",
-    "format": "prettier --write src worker tests shared"
+    "test": "vitest run --exclude '**/*.integration.test.ts'",
+    "e2e": "node scripts/local-test.mjs browser",
+    "format": "prettier --write src worker tests shared",
+    "integration": "node scripts/local-test.mjs integration",
+    "verify": "pnpm check && pnpm lint && pnpm test && pnpm build && pnpm integration && pnpm e2e && pnpm dry-run"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^6.0.1",
@@ -28,6 +30,7 @@
     "react-markdown": "^10.1.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@cloudflare/workers-types": "^5.20261227.1",
     "@eslint/js": "^9.39.5",
     "@playwright/test": "^1.66.1",

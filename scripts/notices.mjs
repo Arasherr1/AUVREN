@@ -17,7 +17,12 @@ function visit(pkg) {
         console.error('Missing license for ' + key)
         continue
       }
-      notices.set(key, readFileSync(child.path + '/' + license, 'utf8').trim())
+      notices.set(
+        key,
+        readFileSync(child.path + '/' + license, 'utf8')
+          .replace(/[ \t\r]+$/gm, '')
+          .trim(),
+      )
     }
     visit(child)
   }
