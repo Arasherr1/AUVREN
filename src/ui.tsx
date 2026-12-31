@@ -55,7 +55,10 @@ export function Header({
             <ArrowLeft />
           </button>
         ) : null}
-        <Brand />
+        <div className="header-brand">
+          <img src="/AUVREN-Prism.svg" width={40} height={40} alt="" />
+          <Brand />
+        </div>
         {mode === 'center' ? (
           <button
             className="icon-btn bell"

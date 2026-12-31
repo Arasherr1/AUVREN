@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" role="img" aria-labelledby="title desc">
+  <title id="title">AUVREN Prism</title>
+  <desc id="desc">Two platinum facets of a capital A frame a smaller sapphire and emerald prism.</desc>
+  <g id="crown">
+    <path fill="#F3F4F8" d="M512 136 168 620 328 712.376 512 416 696 712.376 856 620Z"/>
+    <path fill="#B8D2F2" d="M512 136 856 620 696 712.376 512 416Z"/>
+  </g>
+  <g id="prism">
+    <path fill="#2285F5" d="M512 516.652 374 738.934 512 818.608 650 738.934Z"/>
+    <path fill="#34DB99" d="M512 659.26 374 738.934 512 818.608 650 738.934Z"/>
+  </g>
+</svg>
