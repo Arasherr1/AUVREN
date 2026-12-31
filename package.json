@@ -9,6 +9,7 @@
   },
   "scripts": {
     "dev": "vite",
+    "ai:status": "node scripts/telegram-ai.mjs --status",
     "ai:setup": "node scripts/telegram-ai.mjs",
     "ai:off": "node scripts/telegram-ai.mjs --off",
     "worker": "wrangler dev --local --port 8787",
