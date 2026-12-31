@@ -1,6 +1,6 @@
 # Intelligence operating guide
 
-The shipping configuration has no AI binding and no opt-in flag. It works entirely with local educational rules. This also applies to local development, automated tests and the deployment dry run. No hosted model was invoked to test this project.
+The standalone browser demo always uses educational rules. Only verified Telegram sessions can reach a hosted model. The shipping configuration has no AI binding and no opt-in flag. It works entirely with local educational rules. This also applies to local development, automated tests and the deployment dry run. No hosted model was invoked to test this project.
 
 ## Model and cost checks
 

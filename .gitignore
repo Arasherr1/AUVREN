@@ -12,3 +12,4 @@ coverage/
 *.log
 *.sqlite*
 .DS_Store
+wrangler.production.jsonc

@@ -7,7 +7,7 @@ AUV has no trading pair and cannot fund orders. Trading results never grant AUV.
 
 ## HTTP surface
 
-Use the authenticated session and same-origin JSON request conventions in the
+Use the authenticated session, expected account ID header and same-origin JSON request conventions in the
 application. Mutations require `X-Auvren: 1`. The success envelope contains
 `data`. Errors contain `error.code` and `error.message`. See
 [`shared/engine.ts`](../shared/engine.ts) for the response types.
