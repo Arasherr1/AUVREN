@@ -1,10 +1,9 @@
 import type { Conversation, Intelligence } from '../shared/core'
 import { getPortfolio } from './engine'
 import { getAsset } from './market'
-import { topic, explanation, deepDive, inference } from './education'
+import { topic, explanation, deepDive, inference, parseQuestion, dailyLimit } from './education'
 import { ApiError, digest, epoch, fields, invalid, type Env } from './http'
 
-const dailyLimit = 40
 const modelLimit = 10
 const globalLimit = 500
 const dayKey = () => Math.floor(epoch() / 86400)
@@ -81,22 +80,8 @@ async function workspace(env: Env, user: string): Promise<Intelligence> {
   }
 }
 
-const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-
 async function ask(env: Env, user: string, body: Record<string, unknown>) {
-  fields(body, 'symbol', 'conversationId', 'requestId', 'question')
-  const { symbol, conversationId, requestId } = body
-  const question = typeof body.question === 'string' && body.question.trim()
-  if (
-    !question ||
-    question.length > 500 ||
-    /[\r\n]/.test(question) ||
-    typeof symbol !== 'string' ||
-    typeof requestId !== 'string' ||
-    !uuid.test(requestId) ||
-    (conversationId !== undefined && (typeof conversationId !== 'string' || !uuid.test(conversationId)))
-  )
-    invalid()
+  const { symbol, conversationId, requestId, question } = parseQuestion(body)
   const now = Date.now(),
     db = env.DB,
     day = dayKey()

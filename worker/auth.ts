@@ -132,6 +132,19 @@ function clientPrefs(row: StoredPreferences): Preferences {
   }
 }
 
+export function validatePreferences(body: Record<string, unknown>): Preferences {
+  fields(body, 'language', 'haptics', 'tradeAlerts', 'rewardAlerts')
+  const { language, haptics, tradeAlerts, rewardAlerts } = body
+  if (
+    (language !== 'en-US' && language !== 'en-GB') ||
+    typeof haptics !== 'boolean' ||
+    typeof tradeAlerts !== 'boolean' ||
+    typeof rewardAlerts !== 'boolean'
+  )
+    invalid()
+  return { language, haptics, tradeAlerts, rewardAlerts }
+}
+
 export async function preferences(
   db: D1Database,
   user: string,
@@ -139,13 +152,7 @@ export async function preferences(
 ): Promise<Preferences> {
   const statement = () => {
     if (!body) return db.prepare('SELECT * FROM user_preferences WHERE user_id=?').bind(user)
-    fields(body, 'language', 'haptics', 'tradeAlerts', 'rewardAlerts')
-    const { language, haptics, tradeAlerts, rewardAlerts } = body
-    if (
-      (language !== 'en-US' && language !== 'en-GB') ||
-      [haptics, tradeAlerts, rewardAlerts].some((item) => typeof item !== 'boolean')
-    )
-      invalid()
+    const { language, haptics, tradeAlerts, rewardAlerts } = validatePreferences(body)
     return db
       .prepare(
         `UPDATE user_preferences SET language=?,haptics=?,trade_alerts=?,reward_alerts=?

@@ -43,6 +43,12 @@ export async function hub(db: D1Database, user: string): Promise<Hub> {
     )
     .bind(user)
     .all<Credit & { item: string }>()
+  return publicHub(results)
+}
+
+export type CreditEntry = Credit & { item: string }
+
+export function publicHub(results: CreditEntry[]): Hub {
   const claimed = new Set(results.map((row) => row.item))
   return {
     balance: results.reduce((sum, row) => sum + row.amount, 0),
@@ -51,7 +57,7 @@ export async function hub(db: D1Database, user: string): Promise<Hub> {
       title,
       text,
       question,
-      choices,
+      choices: [...choices],
       reward,
       claimed: claimed.has(id),
     })),
@@ -67,29 +73,7 @@ export async function reward(
   body: Record<string, unknown>,
   redeem: boolean,
 ) {
-  let item = 'deep-dive',
-    title = 'Deep dive',
-    amount = -deepDiveCost
-  if (redeem) {
-    fields(body, 'item')
-    if (body.item !== item) invalid()
-  } else {
-    fields(body, 'lessonId', 'answer')
-    const lesson = activities.find((row) => row.id === body.lessonId)
-    if (
-      !lesson ||
-      typeof body.answer !== 'number' ||
-      !Number.isInteger(body.answer) ||
-      body.answer < 0 ||
-      body.answer >= lesson.choices.length
-    )
-      invalid()
-    if (lesson.correct !== body.answer)
-      throw new ApiError(422, 'TRY_AGAIN', 'Review the lesson and try again.')
-    item = lesson.id
-    title = lesson.title
-    amount = lesson.reward
-  }
+  const { item, title, amount } = validateReward(body, redeem)
   // The conditional insert, uniqueness constraint, spend guard and optional
   // notification are a single D1 operation even for simultaneous redemptions.
   const receipt = await db
@@ -160,4 +144,31 @@ export async function notifications(
       read: !!read,
     })),
   }
+}
+
+export function validateReward(body: Record<string, unknown>, redeem: boolean) {
+  let item = 'deep-dive',
+    title = 'Deep dive',
+    amount = -deepDiveCost
+  if (redeem) {
+    fields(body, 'item')
+    if (body.item !== item) invalid()
+  } else {
+    fields(body, 'lessonId', 'answer')
+    const lesson = activities.find((row) => row.id === body.lessonId)
+    if (
+      !lesson ||
+      typeof body.answer !== 'number' ||
+      !Number.isInteger(body.answer) ||
+      body.answer < 0 ||
+      body.answer >= lesson.choices.length
+    )
+      invalid()
+    if (lesson.correct !== body.answer)
+      throw new ApiError(422, 'TRY_AGAIN', 'Review the lesson and try again.')
+    item = lesson.id
+    title = lesson.title
+    amount = lesson.reward
+  }
+  return { item, title, amount }
 }
