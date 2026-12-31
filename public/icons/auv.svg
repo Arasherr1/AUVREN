@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-labelledby="title desc">
+  <title id="title">AUV Aperture</title>
+  <desc id="desc">Original flat four-facet aperture mark reconstructed from the approved AUV concept 01, with a diamond-shaped negative space.</desc>
+  <g fill="currentColor">
+    <path d="M104 211 C81 178 87 124 109 78 C132 30 167 5 205 5 C243 5 277 40 304 80 C277 60 258 57 238 66 C209 79 179 111 153 137 C131 159 112 178 106 192 C103 199 102 205 104 211 Z"/>
+    <path transform="rotate(90 200 200)" d="M104 211 C81 178 87 124 109 78 C132 30 167 5 205 5 C243 5 277 40 304 80 C277 60 258 57 238 66 C209 79 179 111 153 137 C131 159 112 178 106 192 C103 199 102 205 104 211 Z"/>
+    <path transform="rotate(180 200 200)" d="M104 211 C81 178 87 124 109 78 C132 30 167 5 205 5 C243 5 277 40 304 80 C277 60 258 57 238 66 C209 79 179 111 153 137 C131 159 112 178 106 192 C103 199 102 205 104 211 Z"/>
+    <path transform="rotate(270 200 200)" d="M104 211 C81 178 87 124 109 78 C132 30 167 5 205 5 C243 5 277 40 304 80 C277 60 258 57 238 66 C209 79 179 111 153 137 C131 159 112 178 106 192 C103 199 102 205 104 211 Z"/>
+  </g>
+</svg>

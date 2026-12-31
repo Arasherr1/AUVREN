@@ -1,0 +1,769 @@
+/* Shared disclosure rows and sheet content */
+.sec-actions.card,
+.sec-account-list .card,
+.sec-credit-actions .card {
+  padding: 0 14px;
+  min-width: 0;
+}
+.sec-action {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: start;
+  width: 100%;
+  min-height: 48px;
+  padding: 7px 0;
+}
+.sec-action + .sec-action {
+  border-top: 1px solid var(--line);
+}
+.sec-label {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.sec-label > strong,
+.sec-label .row strong {
+  display: block;
+  font-size: 17px;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+}
+.sec-label > span:last-child {
+  display: block;
+  font-size: 13px;
+  line-height: 1.35;
+  color: #c6d6ee;
+  margin-top: 1px;
+}
+.sec-detail {
+  font-size: 13px;
+}
+.sec-action > svg,
+.sec-notice time {
+  flex: none;
+}
+.sec-badge {
+  width: 43px;
+  height: 37px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border: 1px solid #599ce640;
+  border-radius: 14px;
+  background: radial-gradient(ellipse at 50% -30%, #277ace66, transparent 88%), #091b35;
+  box-shadow: inset 0 1px 4px #83beff22;
+}
+.sec-heading {
+  margin: 14px 4px 8px;
+}
+.sec-panel {
+  display: grid;
+  gap: 14px;
+  margin: 6px 0;
+  line-height: 1.45;
+}
+.sec-panel h3,
+.sec-panel legend {
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -0.025em;
+}
+.sec-panel p:not(.positive, .negative) {
+  color: #c1cfe3;
+}
+.sec-panel dl > div {
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.sec-panel dt {
+  color: var(--muted);
+  flex: none;
+}
+.sec-panel dd {
+  font-weight: 600;
+  text-align: end;
+  overflow-wrap: anywhere;
+}
+.sec-panel fieldset {
+  min-width: 0;
+}
+.sec-panel legend {
+  margin-bottom: 8px;
+}
+.sec-option {
+  min-height: 50px;
+  gap: 12px;
+  padding: 8px 0;
+  cursor: pointer;
+  border-bottom: 1px solid var(--line);
+}
+.sec-option input {
+  width: 21px;
+  height: 21px;
+  accent-color: #296ee3;
+  flex: none;
+}
+.sec-option input[type='checkbox'] {
+  appearance: none;
+  width: 46px;
+  height: 28px;
+  padding: 2px;
+  border: 1px solid #92b5da60;
+  background: #182740;
+  border-radius: 20px;
+  cursor: pointer;
+}
+.sec-option input[type='checkbox']:before {
+  content: '';
+  display: block;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--text);
+}
+.sec-option input[type='checkbox']:checked {
+  background: var(--green);
+}
+.sec-option input[type='checkbox']:checked:before {
+  transform: translateX(18px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sec-option input[type='checkbox']:before {
+    transition: transform 0.14s ease-out;
+  }
+}
+.sec-link {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--cyan);
+  font-size: 14px;
+  font-weight: 600;
+}
+.sec-button,
+.sec-danger {
+  width: 100%;
+  min-height: 48px;
+  background: #112544;
+  border-radius: 14px;
+  font-weight: 600;
+}
+.sec-danger {
+  background: #892845;
+  color: white;
+}
+
+/* Account and notifications */
+.sec-profile {
+  text-align: center;
+  overflow-wrap: anywhere;
+  position: relative;
+  isolation: isolate;
+  padding: 6px 0 16px;
+}
+.sec-profile .avatar {
+  width: 86px;
+  height: 86px;
+  display: grid;
+  place-items: center;
+  font-size: 43px;
+  margin: 0 auto 4px;
+  border-radius: 50%;
+  border: 1px solid #3796fb;
+  box-shadow:
+    inset 1px 3px 12px #3394ff88,
+    0 0 25px #075adc3b;
+}
+.sec-profile h2 {
+  font-size: 22px;
+}
+.sec-profile p {
+  font-size: 14px;
+  color: #bbd5ee;
+  margin-top: 2px;
+}
+.sec-balance.card {
+  padding: 14px 16px;
+  width: 100%;
+  text-align: start;
+  gap: 10px;
+  margin-bottom: 14px;
+  font-size: 14px;
+}
+.sec-balance strong {
+  display: block;
+  font-size: clamp(23px, 7vw, 32px);
+  letter-spacing: -0.04em;
+  line-height: 1.3;
+  margin-top: 4px;
+  overflow-wrap: anywhere;
+}
+.sec-balance > span:first-child {
+  min-width: 0;
+}
+.sec-balance > span + span {
+  padding: 10px 0 10px 12px;
+  border-left: 1px solid #77baff78;
+  font-size: 13px;
+  color: #d3e0f0;
+}
+.sec-account-list {
+  display: grid;
+  gap: 10px;
+}
+.sec-account-list .card {
+  border-radius: 18px;
+}
+.sec-account-list .sec-badge {
+  background: none;
+  border: 0;
+  box-shadow: none;
+  width: 33px;
+  height: 31px;
+}
+.sec-account-list .sec-action {
+  min-height: 46px;
+}
+.sec-inbox h2 {
+  font-size: 17px;
+  color: #accbe9;
+  margin: 20px 4px 10px;
+}
+.sec-notice.card {
+  display: flex;
+  align-items: start;
+  gap: 12px;
+  padding: 13px;
+  width: 100%;
+  margin-bottom: 12px;
+  text-align: start;
+}
+.sec-notice.unread {
+  border-color: #2889f790;
+  box-shadow: inset -8px -2px 18px #2168f22b;
+}
+.sec-notice .sec-label .row {
+  gap: 8px;
+}
+.sec-notice .sec-label > span:last-child {
+  margin-top: 4px;
+  font-size: 14px;
+}
+.sec-notice time,
+.sec-history time {
+  margin-inline-start: auto;
+  color: #c9d9ec;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.sec-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--positive);
+  flex: none;
+}
+
+/* The matte AUV vector sits unchanged in its own navy holder. */
+.sec-credit.card {
+  display: grid;
+  grid-template-columns: 34% 1fr;
+  gap: 5%;
+  align-items: center;
+  text-align: start;
+  width: 100%;
+  padding: 14px 16px;
+  background:
+    radial-gradient(ellipse 80% 45% at 84% 124%, #2367edaa 0, transparent 97%),
+    linear-gradient(155deg, #10375eaa, transparent 45%), #041224e8;
+  border: 1px solid #3981c2;
+  position: relative;
+  overflow: hidden;
+  box-shadow: inset 0 2px 8px #3688ea28;
+}
+.sec-credit:after {
+  content: '';
+  position: absolute;
+  width: 77%;
+  height: 48%;
+  border-top: 1.5px solid #1e98fe;
+  box-shadow:
+    0 -3px 8px #0046c655,
+    inset 0 8px 14px #004ac777;
+  border-radius: 50%;
+  transform: rotate(-11deg);
+  bottom: -38%;
+  left: 42%;
+}
+.sec-holder {
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid #246ba9aa;
+  background: linear-gradient(145deg, #10335c, #021831 60%);
+  box-shadow:
+    inset 0 0 12px #0c47964a,
+    0 6px 14px #0005;
+}
+.sec-holder img {
+  width: 65%;
+  height: auto;
+}
+.sec-total {
+  display: block;
+  font-size: clamp(16px, 4.2vw, 19px);
+  line-height: 1.2;
+  padding-left: 9%;
+  border-left: 1px solid #d4e3fbb0;
+}
+.sec-total > strong {
+  display: block;
+  font-weight: 750;
+  font-size: clamp(25px, 7.4vw, 34px);
+  letter-spacing: -0.035em;
+  line-height: 1.18;
+  margin-bottom: 2px;
+}
+.sec-total > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: #d7e9ff;
+  margin-top: 10px;
+  background: #12458140;
+  border: 1px solid #2764a1;
+  border-radius: 20px;
+  padding: 5px 8px;
+}
+.sec-credit-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+.sec-credit-actions .card {
+  padding: 0 8px 0 12px;
+  border-radius: 15px;
+}
+.sec-credit-actions .sec-action {
+  gap: 8px;
+  min-height: 68px;
+  height: 100%;
+}
+.sec-credit-actions .sec-badge {
+  width: auto;
+  box-shadow: none;
+  background: none;
+  border: 0;
+}
+.sec-credit-actions .sec-label > span {
+  font-size: 12px;
+  line-height: 1.25;
+}
+.sec-credit-actions .sec-action > svg {
+  width: 16px;
+}
+.sec-history.card,
+.sec-empty.card {
+  padding: 10px 14px;
+  min-height: 46px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.sec-empty.card {
+  color: #bfd2ed;
+}
+.sec-history.card {
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.sec-history > span {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  background: var(--blue);
+  border-radius: 50%;
+}
+.sec-history > span.earned {
+  background: var(--green);
+}
+
+/* Intelligence */
+.sec-orbit {
+  display: inline-grid;
+  position: relative;
+}
+.sec-orbit:before {
+  content: '';
+  position: absolute;
+  inset: 23% -14%;
+  border: 1px solid #3a9dea;
+  border-left-color: transparent;
+  border-top-color: transparent;
+  border-radius: 50%;
+  transform: rotate(-30deg);
+}
+.sec-orbit:after {
+  content: '';
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  right: 1px;
+  top: 4px;
+  background: var(--cyan);
+  border-radius: 50%;
+}
+.sec-ai-tools {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 13px;
+}
+.sec-selector.card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  position: relative;
+  flex: 1;
+  padding: 0 13px;
+  min-height: 46px;
+  font-size: 17px;
+  border-radius: 15px;
+}
+.sec-selector > svg {
+  margin-left: auto;
+}
+.sec-selector select {
+  appearance: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.sec-selector:focus-within {
+  outline: 2px solid var(--cyan);
+}
+.sec-ai-tools .icon-btn {
+  width: 46px;
+  height: 46px;
+  border-radius: 15px;
+  padding: 0;
+}
+.sec-brief.card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 122px;
+  margin-bottom: 13px;
+  padding: 13px 15px;
+}
+.sec-brief .row {
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.sec-brief h2 {
+  font-size: 20px;
+}
+.sec-brief .row span {
+  font-size: 12px;
+  color: #d4e7ff;
+  border: 1px solid #447dc6aa;
+  border-radius: 18px;
+  padding: 3px 7px;
+  background: #16519e40;
+}
+.sec-brief p {
+  line-height: 1.55;
+  font-size: 15px;
+  color: #d2deee;
+}
+.sec-brief strong {
+  color: var(--text);
+}
+.sec-brief-chart {
+  position: absolute;
+  bottom: -4px;
+  right: 5px;
+  width: 53%;
+  height: 60%;
+  z-index: -1;
+  mask-image: linear-gradient(to right, transparent, #000 23%);
+}
+.sec-brief-chart .spark {
+  width: 100%;
+  height: 100%;
+}
+.sec-suggest.card {
+  display: flex;
+  gap: 10px;
+  padding: 12px 13px 9px;
+  margin: 13px 0;
+}
+.sec-suggest .sec-badge {
+  width: 36px;
+  height: 36px;
+}
+.sec-suggest h2 {
+  font-size: 16px;
+  line-height: 1.3;
+  letter-spacing: -0.03em;
+}
+.sec-questions {
+  display: flex;
+  gap: 10px;
+  margin-top: 8px;
+}
+.sec-questions button {
+  min-height: 44px;
+  flex: 1;
+  border-radius: 22px;
+  font-size: 14px;
+  background: linear-gradient(#164376aa, #031a35aa);
+  border: 1px solid #4d8ddd88;
+  white-space: nowrap;
+  padding-inline: 12px;
+}
+.sec-compose.card {
+  display: flex;
+  align-items: center;
+  padding: 1px 6px 1px 17px;
+  border-radius: 21px;
+  border-color: #3e89dd90;
+  scroll-margin-bottom: 112px;
+}
+.sec-compose input {
+  flex: 1;
+  min-height: 45px;
+  min-width: 0;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+  border: none;
+  padding: 0;
+  font-size: 16px;
+  scroll-margin-bottom: 110px;
+}
+.sec-compose:focus-within {
+  outline: 2px solid var(--cyan);
+}
+.sec-compose input::placeholder {
+  color: #c2d4ec;
+}
+.sec-compose .icon-btn {
+  color: var(--positive);
+}
+.sec-ai-status {
+  font-size: 12px;
+  line-height: 1.45;
+  text-align: center;
+  color: #bbcee8;
+  margin-top: 10px;
+}
+.sec-ai-status p:first-child {
+  color: var(--cyan);
+}
+.sec-thread {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: flex-start;
+  margin: 17px 0;
+}
+.sec-message.card {
+  max-width: 97%;
+  overflow-wrap: anywhere;
+  padding: 13px 15px;
+  line-height: 1.45;
+  font-size: 15px;
+}
+.sec-message.user {
+  align-self: flex-end;
+  background: #163e84bb;
+  border-bottom-right-radius: 5px;
+}
+.sec-message.assistant {
+  border-bottom-left-radius: 5px;
+}
+.sec-message.assistant > strong {
+  font-size: 13px;
+  color: var(--cyan);
+}
+.sec-message.assistant > p,
+.sec-message.assistant > ul,
+.sec-message.assistant > ol {
+  margin-top: 8px;
+}
+.sec-message.assistant ol,
+.sec-message.assistant ul {
+  margin-left: 18px;
+  list-style: revert;
+}
+.sec-message.assistant,
+.sec-pending {
+  scroll-margin-bottom: 244px;
+  scroll-margin-top: 20px;
+}
+.sec-pending {
+  font-size: 14px;
+  color: var(--muted);
+}
+.sec-chat-error {
+  margin-bottom: 10px;
+}
+@media (max-width: 365px) {
+  .sec-balance.card {
+    padding: 12px;
+    gap: 8px;
+  }
+  .sec-balance > span + span {
+    padding-left: 9px;
+    font-size: 12px;
+  }
+  .sec-link {
+    font-size: 12px;
+  }
+  .sec-actions.card {
+    padding-inline: 10px;
+  }
+  .sec-badge {
+    width: 37px;
+    height: 34px;
+  }
+  .sec-label > strong,
+  .sec-label .row strong {
+    font-size: 15px;
+  }
+  .sec-label > span:last-child {
+    font-size: 12px;
+  }
+  .sec-credit.card {
+    padding: 14px 10px;
+  }
+  .sec-credit-actions {
+    gap: 8px;
+  }
+  .sec-credit-actions .card {
+    padding-inline: 7px;
+  }
+  .sec-credit-actions .sec-action {
+    gap: 5px;
+  }
+  .sec-credit-actions .sec-badge svg {
+    width: 20px;
+  }
+  .sec-total > span {
+    font-size: 11px;
+    padding-inline: 6px;
+  }
+  .sec-notice.card {
+    gap: 8px;
+    padding-inline: 10px;
+  }
+  .sec-brief.card {
+    padding-inline: 10px;
+  }
+  .sec-brief h2 {
+    font-size: 17px;
+  }
+  .sec-brief-chart {
+    width: 47%;
+  }
+  .sec-brief p {
+    font-size: 14px;
+  }
+  .sec-brief .row span {
+    font-size: 11px;
+  }
+  .sec-suggest.card {
+    padding-inline: 10px;
+    gap: 8px;
+  }
+  .sec-suggest h2 {
+    font-size: 14px;
+  }
+  .sec-questions {
+    gap: 6px;
+  }
+  .sec-questions button {
+    font-size: 13px;
+    padding-inline: 10px;
+  }
+  .sec-action {
+    gap: 8px;
+  }
+  .sec-selector.card {
+    gap: 8px;
+    padding: 0 10px;
+    font-size: 15px;
+  }
+}
+/* Keep the composer within reach above the dock in compact Telegram views. */
+@media (max-height: 735px) {
+  .sec-ai-tools,
+  .sec-brief.card {
+    margin-bottom: 8px;
+  }
+  .sec-brief.card {
+    min-height: 93px;
+    padding-block: 9px;
+  }
+  .sec-brief .row {
+    margin-bottom: 3px;
+  }
+  .sec-brief-chart {
+    height: 68%;
+    width: 45%;
+  }
+  .sec-suggest.card {
+    padding-block: 7px;
+    margin: 8px 0;
+  }
+  .sec-questions {
+    margin-top: 4px;
+  }
+  .sec-brief + .sec-actions .sec-action {
+    padding-block: 4px;
+  }
+  .sec-ai-status {
+    margin-top: 6px;
+  }
+  .sec-profile {
+    padding: 0 0 10px;
+  }
+  .sec-profile .avatar {
+    width: 64px;
+    height: 64px;
+    font-size: 31px;
+  }
+  .sec-profile h2 {
+    font-size: 20px;
+  }
+  .sec-balance.card {
+    padding-block: 9px;
+    margin-bottom: 10px;
+  }
+  .sec-account-list {
+    gap: 6px;
+  }
+  .sec-credit-actions .sec-action {
+    min-height: 60px;
+  }
+  .sec-heading {
+    margin-block: 9px 5px;
+  }
+  .sec-credit.card {
+    padding-block: 10px;
+  }
+}

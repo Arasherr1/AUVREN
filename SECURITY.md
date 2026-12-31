@@ -1,0 +1,29 @@
+# Security and privacy
+
+## Trust boundaries
+
+AUVREN is a simulation. It has no external order execution, wallet, payment, exchange, deposit, withdrawal, token minting, transfer or cash-out endpoint. Credits cannot affect simulated cash. Never add real credentials or monetary assets to a test fixture.
+
+Browser inputs, account names, SDK data, market symbols, model output and client clocks are untrusted. Only the server processes a Telegram launch. It validates the WebAppData HMAC using Web Crypto and the bot-specific secret, rejects duplicate keys and malformed data, verifies the user and accepts a new launch up to five minutes old with at most thirty seconds of positive clock skew. Signed launch hashes are consumed by a unique database insertion in the session-creation batch. The same signed launch with its already authenticated cookie can reload without renewing expiry. Logging out invalidates that cookie. A new launch from Telegram is then required.
+
+Two random UUIDs form each opaque session token. Only a SHA-256 digest is stored. Cookies are host-only, Secure, HttpOnly and scoped to the root path. Telegram uses SameSite=None and Partitioned for Web embedding. Standalone demo uses SameSite=Lax and a separate name. A browser blocking third-party storage can require the native Telegram client. The UI never reads auth cookies. Every post-login call includes a tab-local expected account ID. A different session owner results in a 401 even if a second tab rotated a valid cookie. The ID is a consistency check, never a source of authority.
+
+## Defenses
+
+- Enforce Origin and Fetch Metadata when present. No cross-origin preflight or CORS grant is provided. All mutations require JSON and a custom header. Body reading stops at 16 KiB. Do not relax these checks for cross-site clients.
+- All database values are bound parameters. Use session-scoped queries, typed allowlists, D1 constraints and atomic operations for any new features. No administrative endpoint is shipped.
+- Serve [static headers](public/_headers) with an explicit CSP and Telegram-compatible frame ancestors, HSTS, a no-referrer policy, MIME protection and disabled sensitive device permissions. The SDK is a trusted script origin. Inline styles support Motion. No inline executable scripts are allowed. Verify live headers and WebView embedding after deployment. API responses use a separate restrictive policy and no-store.
+- React escapes user messages. Model Markdown allows text formatting only. Raw HTML, images and links are excluded. Server-selected educational facts isolate inference from user prompts. Model output is filtered, labeled and advisory accuracy cannot be guaranteed. No model has tools or database access. See [AI](docs/AI.md).
+- Bound bursts at 180 requests per IP per minute per Worker isolate. D1 enforces shared limits of 25 authentication attempts per IP per minute and 50 mutations per account per minute. Buckets use hashed subjects and minute windows. Limits can affect shared networks. A distributed client could still exhaust the Free allocation. A separate total AI budget survives account deletion. Anonymous accounts cannot call the hosted model.
+- Never record raw requests, Telegram launch strings, prompts, cookies, tokens or credentials in logs. The Worker returns fixed errors on unexpected failures. Avoid enabling request-body tracing or sharing unredacted screenshots of developer tools. Local browser traces stay in ignored test output and use synthetic data.
+- Production secrets belong in Workers Secrets. The example file is blank. Never put bot credentials under a VITE_ variable, in a URL or in GitHub Actions. CI has no Cloudflare credentials or permission to deploy. No webhook is needed. If bot update handling is added later, require Telegram's webhook secret and durable update ID deduplication first.
+
+## Retention and incident handling
+
+Telegram sign-in stores the internal account ID, Telegram identifier, display name, optional username and sanitized photo URL. The UI renders initials. Sessions expire after 24 hours for Telegram and seven days for the standalone demo. Expiry immediately prevents access. New launches reclaim expired sessions and demo profiles in limited batches. Manual demo sign-out deletes the demo immediately. The Telegram profile, preferences, positions, simulated fills and AUV history persist until deletion.
+
+Use **Account → Security & data → Delete account** for cascading deletion of the profile and its associated records. Deleting only conversations retains daily quota receipts and clears the stored question fingerprint. Launch replay guards and aggregate usage limits remain independent of account data. The provider can retain recovery snapshots for its configured recovery window. Account deletion is irreversible in the UI.
+
+For suspected exposure, revoke and regenerate the bot token in BotFather and replace the encrypted Worker secret. Rotating a token does not revoke issued cookies. An authorized operator should revoke affected session rows separately, inspect redacted access metrics, verify the current deployment and run the local test suite. For a compromised release, disable the affected Mini App entry point and roll back to a compatible known release. Report vulnerabilities privately to the maintainer using the repository's private reporting channel when available. Do not post sensitive evidence in a public issue.
+
+Real Telegram, network-level abuse, target-account quotas, production CPU time and regulatory obligations need an operator review before public launch. See [Telegram Mini Apps](https://core.telegram.org/bots/webapps), [Bot Developer Terms](https://telegram.org/tos/bot-developers) and [Blockchain Guidelines](https://core.telegram.org/bots/blockchain-guidelines). Recheck current requirements before any future changes involving digital goods, paid services or blockchain features.
