@@ -73,7 +73,7 @@ async function handle(request: Request, env: Env) {
         return reward(db, user, body, true)
       default:
         if (path === '/api/ai')
-          return intelligence(session.telegramId ? env : { DB: db }, user, method, body)
+          return intelligence(mode === 'telegram' ? env : { DB: db }, user, method, body)
         return engine(db, user, method, path, body, url.searchParams)
     }
   }

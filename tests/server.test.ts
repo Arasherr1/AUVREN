@@ -150,3 +150,17 @@ describe('Session and ledger boundaries', () => {
     expect(db.prepare('SELECT used FROM ai_budget').get()?.used).toBe(1)
   })
 })
+
+it('retains only the newest 50 notices per account without altering ledgers', () => {
+  const add = db.prepare(
+    "INSERT INTO notifications(user_id,kind,title,body) VALUES ('a','system',?,'example')",
+  )
+  for (let n = 0; n < 100; n++) add.run(String(n))
+  const rows = db.prepare("SELECT title FROM notifications WHERE user_id='a' ORDER BY id").all()
+  expect(rows).toHaveLength(50)
+  expect(rows[0].title).toBe('50')
+  expect(db.prepare("SELECT count(*) AS n FROM notifications WHERE user_id='b'").get()?.n).toBe(1)
+  expect(db.prepare("SELECT cash_after FROM trade_ledger WHERE user_id='a'").get()?.cash_after).toBe(
+    1_000_000,
+  )
+})
