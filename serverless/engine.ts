@@ -1,3 +1,4 @@
+import type { MarketAccount, MarketFill } from './finance/types'
 import {
   durationMs,
   marketRanges,
@@ -27,6 +28,7 @@ import {
 // JSON-safe per-account state. The adapter must supply an authenticated user's
 // state, clock and ledger, then atomically persist this state and any staged fill.
 export interface TradingState {
+  usdt?: MarketAccount
   openedAt: number
   openingCents: number
   cashCents: number
@@ -36,7 +38,9 @@ export interface TradingState {
   quotes: StoredQuote[]
 }
 
-export interface LedgerEntry {
+export type LedgerEntry = LegacyFill | MarketFill
+interface LegacyFill {
+  era?: 'simulation'
   id: string
   createdAt: number
   order: Order
@@ -50,6 +54,7 @@ export interface LedgerEntry {
 }
 
 export interface Ledger {
+  readonly account?: string
   id(): Promise<string>
   append(entry: LedgerEntry): void
   find(id: string): Promise<LedgerEntry | null>
@@ -57,6 +62,8 @@ export interface Ledger {
   samples(start: number, end: number): Promise<LedgerEntry[]>
 }
 
+// v1 simulator for legacy fixtures only. The native dispatcher imports the
+// real-price path from finance/live and never runs this simulator.
 export function initialTrading(now: number): TradingState {
   return {
     openedAt: now,
@@ -145,6 +152,7 @@ export async function portfolio(
   history: Ledger,
   range: PortfolioRange = '1D',
 ): Promise<Portfolio> {
+  if (state.usdt) throw Error('The legacy account is archived')
   const since = Math.max(state.openedAt, range === 'ALL' ? 0 : now - durationMs[range])
   // The adapter omits samples before the first fill. Those slots have only
   // the opening cash grant. The last point is always the current valuation.
@@ -153,6 +161,7 @@ export async function portfolio(
   const points = Array.from({ length: 47 }, (_, i) => {
     if (i < missing) return state.openingCents / 100
     const snapshot = samples[i - missing]
+    if (snapshot.era === 'wallex') throw Error('Incompatible ledger era')
     const at = snapshot.sampledAt ?? since + Math.floor(((now - since) * i) / 47)
     return equityAt(at, snapshot.cashCents, snapshot.positions)
   })
@@ -177,6 +186,7 @@ export async function trade(
   now: number,
   history: Ledger,
 ): Promise<unknown> {
+  if (state.usdt) throw Error('The legacy account is archived')
   // Telegram transports the logical route as a string. Only the two ASCII
   // parameters emitted by the app are supported, exactly once per request.
   const [route, query, ...extra] = path.split('?')
