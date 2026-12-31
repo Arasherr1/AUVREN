@@ -11,6 +11,22 @@ test.beforeEach(async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Explore markets' })).toBeVisible()
 })
 
+test('the AUVREN header and AUV credits use distinct marks', async ({ page }) => {
+  await tab(page, 'AUV').click()
+  await expect(page.getByRole('heading', { name: 'AUV Hub' })).toBeVisible()
+  const brand = page.locator('header .header-brand')
+  await expect(brand).toHaveText('auvren.')
+  const prism = brand.locator('img')
+  await expect(prism).toHaveAttribute('src', '/AUVREN-Prism.svg')
+  await expect(prism).toHaveAttribute('alt', '')
+  await prism.evaluate((img: HTMLImageElement) => img.decode())
+  await expect(page.getByRole('img', { name: 'AUV', exact: true })).toHaveAttribute(
+    'src',
+    '/AUV-mark.svg',
+  )
+  await expect(tab(page, 'AUV').locator('.glyph')).toHaveCSS('mask-image', /\/icons\/auv\.svg/)
+})
+
 test('AI history survives a reload, shows its source, and can be erased', async ({ page }) => {
   await tab(page, 'AI').click()
   await page.getByLabel('Analysis asset').selectOption('BTC')

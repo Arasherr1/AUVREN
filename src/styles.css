@@ -291,8 +291,15 @@ button.text-link,
   height: 44px;
   margin-bottom: 11px;
 }
-.mast .brand {
-  margin-top: -2px;
+.header-brand {
+  display: flex;
+  align-items: center;
+}
+.header-brand img {
+  margin-inline-start: -6px;
+}
+.header-brand .brand {
+  margin: -2px 5px 0;
 }
 .brand {
   transform: scaleX(1.09);
@@ -309,7 +316,7 @@ button.text-link,
   margin-left: 1px;
 }
 .left .mast {
-  padding-inline: 9px 4px;
+  padding-inline: 4px;
 }
 .avatar,
 .brief-glyph,
