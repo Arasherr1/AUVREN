@@ -1,0 +1,152 @@
+.sky {
+  position: fixed;
+  inset: 0;
+  max-width: var(--width);
+  margin: auto;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse at 58% 4%, #031529, transparent 54%),
+    linear-gradient(165deg, #010915, #010912 56%, #021123);
+}
+.sky svg {
+  position: absolute;
+  width: 100%;
+  left: 0;
+  top: var(--top);
+}
+.sky svg + svg {
+  top: auto;
+  bottom: 0;
+  opacity: 0.78;
+}
+.sky.ai {
+  background:
+    radial-gradient(ellipse at 70% 10%, #032349, transparent 55%),
+    linear-gradient(155deg, #010918, #061631 62%, #020e1d);
+}
+.sky.auv {
+  background:
+    radial-gradient(ellipse at 88% 0%, #033139, transparent 30%),
+    radial-gradient(ellipse at 28% 73%, #001a3c, transparent 48%), #010d1c;
+}
+.sky.account {
+  background: radial-gradient(ellipse at 52% 23%, #052551, transparent 31%), #030d19;
+}
+.sky.trade {
+  background:
+    radial-gradient(ellipse 7% 25% at 57% -2%, #124eb956, transparent),
+    radial-gradient(ellipse 10% 26% at 75% -3%, #054fb85c, transparent),
+    radial-gradient(ellipse 40% 26% at 59% 0%, #051b40, transparent), #030912;
+}
+.sky.trade svg + svg {
+  opacity: 0.25;
+}
+.sky.notifications {
+  background: radial-gradient(ellipse at 75% 6%, #06275a80, transparent 29%), #020c1a;
+}
+.sky.portfolio {
+  background: radial-gradient(ellipse at 56% 2%, #071d3b, transparent 39%), #020b17;
+}
+.sky.portfolio svg + svg {
+  opacity: 0.4;
+}
+.sky.markets {
+  background: radial-gradient(ellipse at 72% 13%, #051f45, transparent 32%), #020b17;
+}
+.sky.home svg + svg {
+  opacity: 0.6;
+}
+.hero::before,
+.overview::before,
+.brief::before,
+.brief::after,
+.review-card::before,
+.review-card::after {
+  content: '';
+  width: 280px;
+  height: 95px;
+  border-radius: 50%;
+  position: absolute;
+  pointer-events: none;
+  box-shadow:
+    0 -1px 0 #4196e8,
+    0 -5px 15px #006bff94;
+  mask-image: linear-gradient(90deg, transparent, #000 48%, transparent 92%);
+  z-index: -1;
+  transform: rotate(-23deg);
+}
+.overview,
+.review-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.hero {
+  isolation: isolate;
+}
+.hero::before {
+  top: 10%;
+  right: -44%;
+  width: 93%;
+  box-shadow:
+    0 -1px 0 #59c6ff,
+    0 -7px 18px #006bffc9;
+}
+.brief::before {
+  width: 73%;
+  height: 90%;
+  right: -40%;
+  top: 55%;
+  transform: rotate(-40deg);
+  box-shadow:
+    0 -1px 0 #7cd7ff,
+    0 -7px 18px #0873ffcf,
+    inset 0 5px 17px #0873ff73;
+}
+.brief::after {
+  width: 78%;
+  right: -46%;
+  top: 86%;
+  transform: rotate(-32deg);
+  box-shadow:
+    0 -1px 0 #1fc58e,
+    0 -6px 19px #02bc8c8c,
+    inset 0 8px 18px #14c7848c;
+}
+.overview::before,
+.review-card::before {
+  bottom: -97px;
+  right: -117px;
+}
+.review-card::after {
+  width: 70%;
+  right: -36%;
+  bottom: 32%;
+  transform: rotate(-37deg);
+  box-shadow:
+    0 -1px 0 #1fc58e,
+    0 -7px 18px #02bc8c87;
+}
+@media (min-width: 481px) {
+  body {
+    background: radial-gradient(ellipse at 50% 4%, #102440 0%, #050910 43%, #03060a);
+  }
+  .sky {
+    box-shadow:
+      0 0 0 1px #8ec5ff21,
+      0 4px 60px #0005;
+  }
+}
+.hero::before,
+.overview::before,
+.brief::before,
+.brief::after,
+.review-card::before,
+.review-card::after {
+  mask-clip: no-clip;
+  mask-size: 100% 200%;
+  mask-position: 50% 50%;
+  mask-repeat: no-repeat;
+}
