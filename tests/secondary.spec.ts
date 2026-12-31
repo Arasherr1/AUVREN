@@ -24,9 +24,20 @@ test('the AUVREN header and AUV credits use distinct marks', async ({ page }) =>
   await expect(credit).toHaveAttribute('src', '/AUV-mark.svg')
   await credit.evaluate((img: HTMLImageElement) => img.decode())
   await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href', '/AUV-mark.svg')
-  const glyph = tab(page, 'AUV').locator('.glyph')
-  await expect(glyph).toHaveCSS('mask-image', /\/icons\/auv\.svg/)
+  await expect(tab(page, 'AUV').locator('.glyph')).toHaveCSS('mask-image', /\/icons\/auv\.svg/)
+})
+
+test('the AUV icon turns mint only while its tab is selected', async ({ page }) => {
+  const auv = tab(page, 'AUV')
+  const glyph = auv.locator('.glyph')
+  const inactive = await tab(page, 'Trade')
+    .locator('.glyph')
+    .evaluate((icon) => getComputedStyle(icon).backgroundColor)
+  await expect(glyph).toHaveCSS('background-color', inactive)
+  await auv.click()
   await expect(glyph).toHaveCSS('background-color', 'rgb(32, 220, 163)')
+  await tab(page, 'Home').click()
+  await expect(glyph).toHaveCSS('background-color', inactive)
 })
 
 test('AI history survives a reload, shows its source, and can be erased', async ({ page }) => {

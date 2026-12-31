@@ -22,10 +22,10 @@ export function Glyph({ name, size = 24 }: { name: string; size?: number }) {
     <span
       aria-hidden="true"
       className="glyph"
+      data-glyph={name}
       style={{
         width: size,
         height: size,
-        color: name === 'auv' ? '#20DCA3' : undefined,
         maskImage: `url('/icons/${name}.svg')`,
         WebkitMaskImage: `url('/icons/${name}.svg')`,
       }}
