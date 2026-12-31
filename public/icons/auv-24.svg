@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="-80 -80 160 160" role="img" aria-labelledby="title desc">
   <title id="title">AUV</title>
-  <desc id="desc">A mint-green lowercase a with a diagonal currency stroke.</desc>
-  <path fill-rule="evenodd" fill="#20DCA3" transform="translate(4 0)" d="M-6-50H10.75L19.75-74H45.75L36.75-50H60L36 14C33 22 36 25 44 25H61L51.625 50H26Q11 50 2.25 42L-9.75 74H-35.75L-27.125 51Q-32 52-37 52C-62 52-74 36-70 12C-64-23-39-50-6-50ZM-5-24C-24-24-38-3-38 14Q-38 26-25 26Q-14 26-4.75 18L11-24Z"/>
+  <desc id="desc">A mint-green lowercase a with a vertical currency stroke.</desc>
+  <path fill-rule="evenodd" fill="#20DCA3" d="M-13-50V-74H13V-50H65L41 14C38 22 41 25 49 25H66L56.625 50H32Q20 50 13 43V74H-13V48Q-23 52-33 52C-58 52-70 36-66 12C-60-23-38-50-13-50ZM-1-24C-20-24-34-3-34 14Q-34 26-21 26Q-10 26-.75 18L15-24Z"/>
 </svg>

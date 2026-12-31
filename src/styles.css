@@ -418,6 +418,9 @@ nav {
   color: #f0f6ff;
   font-weight: 500;
 }
+.dock .segment[aria-selected='true'] [data-glyph='auv'] {
+  color: #20dca3;
+}
 .dock .selection {
   background: linear-gradient(155deg, #1359abdb, #063b86b5 54%, #042e6cbb);
   box-shadow: inset 0 1px 2px #519cff52;
