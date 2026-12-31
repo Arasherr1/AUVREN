@@ -8,7 +8,9 @@ Telegram serves the compiled `dist-telegram/` site and [auvren endpoint](tgcloud
 
 Telegram's SDK has no foreign keys or documented multi-call transaction primitive. A single SQLite INSERT … SELECT with a conditional upsert writes the next account revision and its new journal entry together. A duplicate quote returns its existing fill. A concurrent change selects no rows and runs the operation against the new state, at most five attempts. Settlement checks the server clock again inside SQLite. AUV ledger entries, unlocks, credit notifications and chat receipts use the same conditional revision update. No balance depends on a cache entry. A failed commit changes no trading balance.
 
-The UI uses the route names below on both adapters. The native endpoint has no anonymous login. Health requires platform verification. Login needs an empty body and a verified launch. Logout invalidates the tab binding. Markets, order arithmetic, valuation, rewards and topic classification share server logic. Native Intelligence uses educational rules only. Each account can hold up to 16 valid quotes, 50 notices, 10 threads with 6 exchanges each and 40 new answers per UTC day. Order history pages contain up to 30 fills. A portfolio query uses 47 indexed as-of snapshots plus current holdings.
+The UI uses the route names below on both adapters. The native endpoint has no anonymous login. Health requires platform verification. Login needs an empty body and a verified launch. Logout invalidates the tab binding. Markets, order arithmetic, valuation, rewards and topic classification share server logic. Native Intelligence uses educational rules by default. [Gemma 4](docs/AI.md) is available after private setup and user opt-in. Each account can hold up to 16 valid quotes, 50 notices, 10 threads with 6 exchanges each and 40 new answers per UTC day. Order history pages contain up to 30 fills. A portfolio query uses 47 indexed as-of snapshots plus current holdings.
+
+A Telegram AI request first commits the local lesson and a daily usage receipt together. The winning write can then reserve the shared budget in Telegram KV and use the SDK HTTP client for a single Cloudflare Workers AI request. A second conditional write reloads the latest authenticated state and updates only that exchange. Newer changes survive. A missing thread stays deleted. Only identical public presets can share cached answers.
 
 ## Optional Worker runtime
 
@@ -38,7 +40,7 @@ Send a same-origin request with credentials. Mutations use `Content-Type: applic
 | GET | /api/auv | Balance, lessons, eligibility, unlock state and credit history |
 | POST | /api/auv/claim | Submit lessonId and a zero-based integer answer |
 | POST | /api/auv/redeem | Unlock the deep-dive item once |
-| GET, POST, DELETE | /api/ai | Load, ask or clear threads. POST takes question, symbol, requestId UUID and optional conversationId |
+| GET, POST, DELETE | /api/ai | Load, ask or clear threads. POST takes question, symbol, requestId UUID and optional conversationId. Telegram also accepts a boolean useGemma |
 | GET | /api/notifications | Current notices with unread count |
 | POST | /api/notifications/read | Mark a specific id or send an empty object to mark all |
 
@@ -47,7 +49,7 @@ Send a same-origin request with credentials. Mutations use `Content-Type: applic
 - [Trading](docs/ENGINE.md) describes integer precision, simulated prices, weighted cost basis and the conditional SQL statement that settles a trade. Each immediate order doubles as a fill. Its server-issued ID is both the quote key and the idempotency key. If the response is lost, retry that same ID or inspect order history. Every valuation samples the ledger with current or historical simulated prices.
 - [Rewards](worker/rewards.ts) check the server answer key and grant the server-defined amount in one conditional insertion. The D1 ledger row is also the claim or redemption receipt. A unique account and item constraint stops duplicates. A database guard rejects overspending. The balance is the sum of at most four rows. AUV and trading are separate.
 - All notification writes happen in D1 triggers alongside the triggering operation. Preferences apply to new activity. System messages are always enabled. An indexed retention trigger keeps each inbox at 50 rows. Read state has no effect on order or credit history.
-- [Intelligence](docs/AI.md) maps questions to financial literacy topics. The optional model only receives bounded, server-derived facts. A conditional reservation and a global budget trigger precede the external call. The shipped build uses the rules path, with no hosted inference. History has at most ten threads and six exchanges per thread. The service avoids repeating charges after a lost response.
+- [Intelligence](docs/AI.md) maps questions to financial literacy topics. The optional Worker model only receives bounded, server-derived facts. A conditional reservation and a global budget trigger precede the external call. The shipped build uses the rules path, with no hosted inference. History has at most ten threads and six exchanges per thread. The service avoids repeating charges after a lost response.
 - Database errors are redacted. Auth and mutations fail closed if the database is unavailable. The browser exposes retry and disconnection states. If the entire Workers quota is exhausted, Cloudflare can return its own error before application code runs. It cannot be handled inside the Worker.
 
 ## Worker capacity

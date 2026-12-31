@@ -4,6 +4,7 @@ import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { runInNewContext } from 'node:vm'
 import { createRuntime } from './tg-local'
+import { mockModel, simulatedAnswer } from './tg-model'
 import type { Serverless } from '../src/telegram'
 
 type Input = Parameters<Serverless['call']>[1]
@@ -19,7 +20,10 @@ class EndpointError extends Error {
 
 // Run the shipped endpoint, including the generated backend, with only the
 // platform imports it uses. The VM receives no DOM, timers or Node globals.
-function loadEndpoint({ db, cache }: ReturnType<typeof createRuntime>) {
+function loadEndpoint(
+  { db, cache }: ReturnType<typeof createRuntime>,
+  model: ReturnType<typeof mockModel>,
+) {
   const bundle = buildSync({
     entryPoints: ['tgcloud/endpoints/auvren.js'],
     external: ['sdk'],
@@ -35,7 +39,13 @@ function loadEndpoint({ db, cache }: ReturnType<typeof createRuntime>) {
     module: endpoint,
     require: (name: string) => {
       if (name !== 'sdk') throw Error('Unexpected import ' + name)
-      return { db, cache, EndpointError }
+      return {
+        db,
+        cache: { ...cache, ...model.cache },
+        kv: model.kv,
+        fetch: model.request,
+        EndpointError,
+      }
     },
   })
   return endpoint.exports.default
@@ -54,12 +64,13 @@ function sdkScript(launched: boolean) {
     }}
   }}`
 }
-type Harness = { launched: boolean; calls: Input[] }
+type Harness = { launched: boolean; calls: Input[]; model: ReturnType<typeof mockModel> }
 const test = base.extend<{ native: Harness }>({
   native: async ({ page, baseURL }, use) => {
     const runtime = createRuntime()
-    const invoke = loadEndpoint(runtime)
-    const native: Harness = { launched: true, calls: [] }
+    const model = mockModel()
+    const invoke = loadEndpoint(runtime, model)
+    const native: Harness = { launched: true, calls: [], model }
     const unexpected: string[] = []
     const launch = { user: { id: 24680, first_name: 'Kian' }, auth_date: Math.floor(Date.now() / 1000) }
     await page.exposeFunction('invokeLocalEndpoint', async (name: string, input: Input) => {
@@ -195,6 +206,43 @@ test('lesson validation, AUV and rule-based Intelligence use the native endpoint
   await dialog.getByRole('button', { name: /Explain RSI/ }).click()
   await expect(log).toContainText('Relative strength index')
   expect(native.calls.filter((c) => c.path === '/api/ai' && c.method === 'POST')).toHaveLength(1)
+})
+
+test('Gemma runs through Telegram only after opt-in and resets consent on reload', async ({
+  page,
+  native,
+}) => {
+  native.model.enable()
+  await page.setViewportSize({ width: 320, height: 670 })
+  await page.goto('/')
+  await home(page)
+  await tab(page, 'AI').click()
+  const control = page.getByRole('switch', { name: 'Use Gemma 4' })
+  await expect(control).not.toBeChecked()
+  await expect(page.getByText(/Cloudflare receives/)).toBeVisible()
+  await button(page, 'Explain RSI').click()
+  const log = page.getByRole('log', { name: 'Conversation' })
+  await expect(log).toContainText('Rule-based explanation')
+  expect(native.model.calls).toHaveLength(0)
+  await control.check()
+  await page.getByRole('textbox', { name: 'Ask Auvren' }).fill('What is volatility?')
+  await button(page, 'Send question').click()
+  await expect(log).toContainText('AI generated')
+  await expect(log).toContainText(simulatedAnswer)
+  await expect(page.getByText(/4 left today/)).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
+  expect(JSON.stringify(native.calls)).not.toContain(native.model.config.token)
+  await page.reload()
+  await home(page)
+  await tab(page, 'AI').click()
+  await expect(control).not.toBeChecked()
+  await button(page, 'Conversation history').click()
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: /Explain RSI/ })
+    .click()
+  await expect(log).toContainText(simulatedAnswer)
+  expect(native.model.calls).toHaveLength(1)
 })
 
 for (const width of [320, 360, 390, 430]) {

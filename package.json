@@ -9,6 +9,8 @@
   },
   "scripts": {
     "dev": "vite",
+    "ai:setup": "node scripts/telegram-ai.mjs",
+    "ai:off": "node scripts/telegram-ai.mjs --off",
     "worker": "wrangler dev --local --port 8787",
     "db": "wrangler d1 migrations apply auvren --local",
     "build": "pnpm build:telegram && pnpm build:worker",

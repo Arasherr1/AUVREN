@@ -3,6 +3,7 @@ import type { Order, Portfolio } from '../shared/engine'
 import { validatePreferences } from '../worker/auth'
 import { dailyLimit, deepDive, explanation, parseQuestion, topic } from '../worker/education'
 import { ApiError, fields, invalid } from '../worker/http'
+import { eligible, type Lesson } from './gemma'
 import { getAsset } from '../worker/market'
 import { publicHub, validateReward, type CreditEntry } from '../worker/rewards'
 
@@ -10,6 +11,7 @@ interface Exchange {
   requestId: string
   question: string
   answer: string
+  source?: 'ai'
   createdAt: number
 }
 
@@ -27,7 +29,7 @@ export interface Community {
   ledger: CreditEntry[]
   notices: (Notice & { orderId?: string })[]
   threads: Thread[]
-  receipts: { day: number; requestId: string }[]
+  receipts: { day: number; requestId: string; gemma?: true }[]
 }
 
 export function initialCommunity(now: number): Community {
@@ -130,10 +132,19 @@ const unlocked = (state: Community) => state.ledger.some((entry) => entry.item =
 const remaining = (state: Community, day: number) =>
   dailyLimit - state.receipts.filter((r) => r.day === day).length
 
-function workspace(state: Community, day: number): Intelligence {
+const modelRemaining = (state: Community, day: number) =>
+  Math.min(remaining(state, day), 5 - state.receipts.filter((r) => r.day === day && r.gemma).length)
+
+export function workspace(state: Community, day: number, enabled = false): Intelligence {
+  const left = enabled ? modelRemaining(state, day) : 0
   return {
-    mode: 'rules',
-    status: 'Rule-based lessons · AI offline',
+    mode: left > 0 ? 'ai' : 'rules',
+    ...(enabled && { gemmaRemaining: left }),
+    status: !enabled
+      ? 'Rule-based lessons · AI offline'
+      : left > 0
+        ? 'Gemma 4 available'
+        : 'Gemma limit reached · Rule-based lessons',
     dailyLimit,
     remaining: remaining(state, day),
     deepDive: unlocked(state),
@@ -141,13 +152,29 @@ function workspace(state: Community, day: number): Intelligence {
       id,
       symbol,
       title,
-      messages: exchanges.flatMap(({ question, answer, createdAt }) => [
+      messages: exchanges.flatMap(({ question, answer, createdAt, source }) => [
         { role: 'user', source: 'user', text: question, createdAt },
-        { role: 'assistant', source: 'rules', text: answer, createdAt },
+        { role: 'assistant', source: source ?? 'rules', text: answer, createdAt },
       ]),
     })),
   }
 }
+
+// Match common Persian topics before falling back to the shared classifier.
+function classify(question: string, prior?: string): string {
+  if (/بخر|بفروش|خرید کنم|فروش کنم|سیگنال|تضمین|پیش.?بینی|فردا|قیمت هدف/.test(question))
+    return 'limitations'
+  if (/پرتفو|پورتفو|سبد|دارایی|موجودی/.test(question)) return 'portfolio'
+  if (/ریسک|ضرر|اهرم/.test(question)) return 'risk'
+  if (/قدرت نسبی|آر اس آی/.test(question)) return 'rsi'
+  if (/نوسان/.test(question)) return 'volatility'
+  if (/حمایت|مقاومت|بازه/.test(question)) return 'range'
+  if (/میانگین/.test(question)) return 'average'
+  if (prior && /^(چرا|بیشتر|ادامه|مثال)/.test(question)) return classify(prior)
+  return topic(question, prior)
+}
+
+type Prepare = (lesson: Lesson) => void
 
 async function ask(
   state: Community,
@@ -155,8 +182,11 @@ async function ask(
   now: number,
   day: number,
   portfolio: () => Promise<Portfolio>,
+  prepare?: Prepare,
 ) {
-  const { requestId, conversationId, symbol, question } = parseQuestion(body)
+  const { useGemma, ...input } = body
+  if (useGemma !== undefined && typeof useGemma !== 'boolean') invalid()
+  const { requestId, conversationId, symbol, question } = parseQuestion(input)
   const asset = getAsset(symbol, now)
   if (!asset) invalid('Select a listed market.')
 
@@ -172,7 +202,7 @@ async function ask(
       conversationId === (prior.id === requestId ? undefined : prior.id) &&
       prior.exchanges.some((entry) => entry.requestId === requestId && entry.question === question)
     ) {
-      return workspace(state, day)
+      return workspace(state, day, !!prepare)
     }
     throw new ApiError(409, 'DUPLICATE', 'Request already used. Refresh your history.')
   }
@@ -182,9 +212,10 @@ async function ask(
   if (remaining(state, day) <= 0)
     throw new ApiError(429, 'DAILY_LIMIT', 'Your question limit resets at midnight UTC.')
 
-  const subject = topic(question, current?.exchanges.at(-1)?.question)
+  const subject = classify(question, current?.exchanges.at(-1)?.question)
   const facts = explanation(subject, asset, subject === 'portfolio' ? await portfolio() : undefined)
-  const answer = facts + (unlocked(state) ? deepDive(asset, now) : '')
+  const extra = unlocked(state) ? deepDive(asset, now) : ''
+  const answer = facts + extra
   const thread: Thread = current ?? {
     id: requestId,
     title: question.slice(0, 70),
@@ -193,10 +224,13 @@ async function ask(
   }
   thread.exchanges = [...thread.exchanges, { requestId, question, answer, createdAt: now }].slice(-6)
   state.threads = [thread, ...state.threads.filter((t) => t.id !== thread.id)].slice(0, 10)
-  // Only UUIDs and UTC days survive a clear-history request.
+  // Save a complete fallback and the quota receipt in one account revision.
+  const reserve =
+    !!prepare && useGemma === true && modelRemaining(state, day) > 0 && eligible(subject, question)
+  if (reserve) prepare({ requestId, question, symbol, subject, facts, extra })
   state.receipts = state.receipts.filter((receipt) => receipt.day >= day - 1 && receipt.day <= day)
-  state.receipts.push({ day, requestId })
-  return workspace(state, day)
+  state.receipts.push({ day, requestId, ...(reserve && { gemma: true }) })
+  return workspace(state, day, !!prepare)
 }
 
 export async function community(
@@ -206,6 +240,7 @@ export async function community(
   body: Record<string, unknown>,
   now: number,
   portfolio: () => Promise<Portfolio>,
+  prepare?: Prepare,
 ): Promise<unknown> {
   const day = Math.floor(now / 86_400_000)
   if (method === 'GET') fields(body)
@@ -226,13 +261,13 @@ export async function community(
     case 'POST /api/auv/redeem':
       return reward(state, body, now, true)
     case 'GET /api/ai':
-      return workspace(state, day)
+      return workspace(state, day, !!prepare)
     case 'POST /api/ai':
-      return ask(state, body, now, day, portfolio)
+      return ask(state, body, now, day, portfolio, prepare)
     case 'DELETE /api/ai':
       fields(body)
       state.threads = []
-      return workspace(state, day)
+      return workspace(state, day, !!prepare)
     default:
       throw new ApiError(404, 'NOT_FOUND', 'Route not found.')
   }

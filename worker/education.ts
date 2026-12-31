@@ -26,8 +26,8 @@ const usd = (value: number) => '$' + value.toFixed(Math.abs(value) < 1 ? 4 : 2)
 const pct = (value: number) => value.toFixed(2) + '%'
 const average = (xs: number[]) => xs.reduce((sum, x) => sum + x, 0) / xs.length
 
-// Classify locally, including short follow-ups. Only allowlisted topics and
-// server-calculated facts ever reach the optional model, never raw chat text.
+// Both adapters classify locally. The Worker adapter only forwards facts.
+// Native Telegram also supports explicit consent for the current question.
 export function topic(question: string, prior?: string): string {
   if (/buy|sell|guarantee|predict|target|forecast|advice|tomorrow|real money/i.test(question))
     return 'limitations'

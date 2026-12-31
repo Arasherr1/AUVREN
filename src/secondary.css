@@ -429,6 +429,23 @@
   gap: 8px;
   margin-bottom: 13px;
 }
+.sec-gemma.card {
+  margin-bottom: 13px;
+  padding: 11px 14px;
+  font-size: 13px;
+  color: var(--cyan);
+}
+.sec-gemma strong {
+  color: var(--text);
+  font-size: 15px;
+}
+.sec-gemma span span {
+  display: block;
+  margin-top: 4px;
+  color: #c2d4ec;
+  font-size: 12px;
+  line-height: 1.4;
+}
 .sec-selector.card {
   display: flex;
   align-items: center;

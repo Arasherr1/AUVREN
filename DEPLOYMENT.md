@@ -1,6 +1,6 @@
 # Launch on Telegram Serverless
 
-The native target uses Telegram hosting, an endpoint, the bot's built-in SQLite and a short-lived rate-limit cache. There is no Cloudflare account, bot API token, domain purchase, webhook, server process, external inference or paid data feed in this path. Keep the [optional Worker build](docs/CLOUDFLARE.md) separate. Its D1 migrations and accounts have no effect on Telegram.
+The native target uses Telegram hosting, an endpoint, the bot's built-in SQLite and a short-lived rate-limit cache. The default needs no Cloudflare account, bot API token, domain, webhook or paid data feed. To add Gemma after publishing the Telegram build, follow the [Workers Free setup](docs/AI.md). This uses server-side KV and the Workers AI REST endpoint. Keep the [optional Worker build](docs/CLOUDFLARE.md) separate. Its D1 migrations and accounts have no effect on Telegram.
 
 ## 1. Verify locally
 
