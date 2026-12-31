@@ -40,6 +40,10 @@ async function handle(request: Request, env: Env) {
   const mode = requestMode(request)
   const session = await readSession(request, db, mode)
   if (!session) throw new ApiError(401, 'SESSION_REQUIRED', 'Sign in again to continue.')
+  // The session alone authenticates. The expected account is a safety
+  // precondition for stale tabs when a browser switches Telegram accounts.
+  if (request.headers.get('X-Auvren-Account') !== session.userId)
+    throw new ApiError(401, 'ACCOUNT_CHANGED', 'Your active account changed. Reopen AUVREN.')
   const user = session.userId
   if (method !== 'GET') await guardWrite(db, 'user:' + user, 50)
   if (route === 'POST /api/logout' || route === 'DELETE /api/me') {
@@ -68,7 +72,8 @@ async function handle(request: Request, env: Env) {
       case 'POST /api/auv/redeem':
         return reward(db, user, body, true)
       default:
-        if (path === '/api/ai') return intelligence(env, user, method, body)
+        if (path === '/api/ai')
+          return intelligence(session.telegramId ? env : { DB: db }, user, method, body)
         return engine(db, user, method, path, body, url.searchParams)
     }
   }

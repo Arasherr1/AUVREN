@@ -108,6 +108,13 @@ describe.runIf(token)('local Worker and D1', () => {
   it('isolates read states and honors notification and account preferences', async () => {
     const cookie = await demo(),
       other = await demo()
+    // A login in another tab replaced the cookie. Stale UI cannot delete or read the new account.
+    const headers = { 'X-Auvren-Account': (await request('me', { cookie })).data.id }
+    expect(
+      (await request('me', { cookie: other, method: 'DELETE', body: {}, headers })).error.code,
+    ).toBe('ACCOUNT_CHANGED')
+    expect((await request('portfolio', { cookie: other, headers })).status).toBe(401)
+    expect((await request('me', { cookie: other })).status).toBe(200)
     const reloaded = await request('auth/demo', { body: {}, cookie })
     expect(reloaded.cookie).toBe('')
     expect(reloaded.data.id).toEqual((await request('me', { cookie })).data.id)

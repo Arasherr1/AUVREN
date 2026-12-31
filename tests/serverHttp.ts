@@ -13,6 +13,7 @@ type Payload<Path extends string> = Path extends 'auth/telegram' | 'auth/demo' |
           ? Hub
           : unknown
 
+const accounts = new Map<string, string>()
 const host = process.env.TEST_BASE_URL ?? 'http://127.0.0.1:8787'
 
 export const request = async <Path extends string>(
@@ -33,6 +34,7 @@ export const request = async <Path extends string>(
     body: body ? JSON.stringify(body) : undefined,
     headers: {
       'X-Auvren': '1',
+      'X-Auvren-Account': accounts.get(cookie) ?? '',
       'X-Auvren-Mode': mode,
       'Content-Type': 'application/json',
       cookie,
@@ -43,11 +45,13 @@ export const request = async <Path extends string>(
     data: Payload<Path>
     error: { code: string; message: string }
   }
+  const received = response.headers.get('set-cookie')?.split(';')[0] ?? ''
+  if (received && path.startsWith('auth/')) accounts.set(received, (result.data as Account).id)
   return {
     status: response.status,
     ...result,
     headers: response.headers,
-    cookie: response.headers.get('set-cookie')?.split(';')[0] ?? '',
+    cookie: received,
   }
 }
 
