@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { ArrowDownLeft, ArrowUpRight } from 'lucide-react'
-import { useData, money, price, units } from './app'
+import { Coin } from './ui'
+import { useData, money, exactPrice, price, units } from './app'
 import type { Orders } from '../shared/engine'
 import { State } from './ui'
 
@@ -16,15 +16,15 @@ export function History() {
     <div className="list">
       {data.orders.map((o) => (
         <article key={o.id} className="card order">
-          <span className={o.side === 'buy' ? 'positive' : 'negative'}>
-            {o.side === 'buy' ? <ArrowDownLeft /> : <ArrowUpRight />}
-          </span>
+          <Coin symbol={o.symbol} instrumentId={o.instrumentId} />
           <div>
             <b>
               {o.side === 'buy' ? 'Bought' : 'Sold'} {o.symbol}
             </b>
             <small>
-              {units(o.quantity)} × {price(o.price)}
+              {o.quantityExact ?? units(o.quantity)} ×{' '}
+              {o.priceExact ? exactPrice(o.priceExact) : price(o.price)}
+              {o.provider === 'wallex' ? ' · Wallex' : o.currency === 'USD' ? ' · Legacy USD' : ''}
             </small>
             <small>
               {new Date(o.createdAt).toLocaleString(document.documentElement.lang, {
@@ -34,8 +34,8 @@ export function History() {
             </small>
           </div>
           <div>
-            <b>{money(o.total)}</b>
-            <small>{money(o.fee)} fee</small>
+            <b>{money(o.total, 2, o.currency)}</b>
+            <small>{money(o.fee, 2, o.currency)} fee</small>
           </div>
         </article>
       ))}

@@ -9,9 +9,14 @@ import {
   X,
 } from 'lucide-react'
 import type { Asset } from '../shared/engine'
-import { api, useApp, pct, money, price, tone, signed } from './app'
+import { api, useApp, pct, money, displayPrice, tone, signed } from './app'
 import { Header, Segments, State, Sparkline, Coin, Glyph } from './ui'
 
+import { Source } from './Freshness'
+
+function available(a: Asset) {
+  return a.snapshot?.change24hPercent !== null && a.snapshot?.status !== 'unavailable'
+}
 function Badge({ change }: { change: number }) {
   return <span className={'delta ' + tone(change)}>{pct(change)}</span>
 }
@@ -63,16 +68,18 @@ export function AssetRow({
         className="market-item"
         onClick={() => (onSelect ? onSelect(a.symbol) : go('trade', a.symbol))}
       >
-        <Coin symbol={a.symbol} />
+        <Coin symbol={a.symbol} instrumentId={a.snapshot?.instrumentId} />
         <span className="pair">
           <b>
-            {a.symbol} <span>/ USD</span>
+            {a.symbol} <span>/ {a.snapshot?.quoteAsset ?? 'USD'}</span>
           </b>
           <small>{a.name}</small>
         </span>
         <span className="quote">
-          <b>{price(a.price)}</b>
-          <Badge change={a.change} />
+          <b key={displayPrice(a)} className="price-update">
+            {displayPrice(a)}
+          </b>
+          {available(a) ? <Badge change={a.change} /> : <small>—</small>}
         </span>
         <Sparkline data={a.spark} color={a.change < 0 ? '#ff767b' : favorite ? '#34db99' : '#22bcff'} />
       </button>
@@ -80,16 +87,18 @@ export function AssetRow({
   )
 }
 export function Home() {
-  const { assets, go } = useApp()
-  const [a] = assets
+  const { assets, go, unavailableFavorites } = useApp()
+  const a = assets[0]
+  const known = assets.filter(available)
   const watch = assets.filter((a) => a.favorite)
-  const trending = [...assets].sort((a, b) => Math.abs(b.change) - Math.abs(a.change)).slice(0, 3)
+  const trending = [...known].sort((a, b) => Math.abs(b.change) - Math.abs(a.change)).slice(0, 3)
   const delta = a.price - a.price / (1 + a.change / 100)
-  const up = assets.filter((a) => a.change > 0).length
-  const theme =
-    up / assets.length > 0.66
+  const up = known.filter((a) => a.change > 0).length
+  const theme = !known.length
+    ? 'Waiting for market data'
+    : up / known.length > 0.66
       ? 'Buyers lead the session'
-      : up / assets.length < 0.34
+      : up / known.length < 0.34
         ? 'Most markets are down'
         : 'Momentum is mixed'
   return (
@@ -98,25 +107,35 @@ export function Home() {
       <button className="card hero" onClick={() => go('trade', a.symbol)}>
         <h2>Market pulse</h2>
         <span className="subpair">
-          <Coin symbol={a.symbol} size={21} />
-          {a.symbol} / USD · Simulated
+          <Coin symbol={a.symbol} size={24} instrumentId={a.snapshot?.instrumentId} />
+          {a.symbol} / {a.snapshot ? 'USDT · Paper trading' : 'USD · Simulated'}
         </span>
         <div className="pulse">
           <div>
-            <strong>{price(a.price)}</strong>
+            <strong>{displayPrice(a)}</strong>
             <div className="flex items-center gap-2">
-              <Badge change={a.change} />
-              <span>
-                {signed(delta)}
-                {money(delta)}
-              </span>
+              {available(a) ? <Badge change={a.change} /> : <small>—</small>}
+              {!a.snapshot && (
+                <span>
+                  {signed(delta)}
+                  {money(delta)}
+                </span>
+              )}
+              {a.snapshot && <small>24h</small>}
             </div>
           </div>
           <div className="pulse-chart">
             <Sparkline data={a.spark} />
-            <small>Past 24 hours</small>
+            <small>
+              {a.spark.length > 1
+                ? a.snapshot
+                  ? a.spark.length + ' hourly closes'
+                  : 'Past 24 hours'
+                : 'History unavailable'}
+            </small>
           </div>
         </div>
+        <Source snapshot={a.snapshot} />
       </button>
       <div className="shortcuts">
         <button onClick={() => go('trade')}>
@@ -146,8 +165,14 @@ export function Home() {
           <small>AI briefing</small>
           <h3>{theme}</h3>
           <p>
-            {a.symbol} is {a.change >= 0 ? 'up' : 'down'} {Math.abs(a.change).toFixed(2)}%. {up} of{' '}
-            {assets.length} markets gained today.
+            {available(a) && (
+              <>
+                {a.symbol} is {a.change >= 0 ? 'up' : 'down'} {Math.abs(a.change).toFixed(2)}%.{' '}
+              </>
+            )}
+            {known.length
+              ? up + ' of ' + known.length + ' markets gained in 24h.'
+              : '24h changes are unavailable.'}
           </p>
           <strong className="text-link">
             View insights <ArrowRight size={18} />
@@ -179,7 +204,18 @@ export function Home() {
           <AssetRow key={asset.symbol} asset={asset} />
         ))}
       </div>
-      <p className="fineprint">Simulated prices and funds · Educational use only</p>
+      {!!unavailableFavorites.length && (
+        <p className="fineprint">
+          Watchlist · currently unavailable
+          <br />
+          {unavailableFavorites.join(' · ')}
+        </p>
+      )}
+      <p className="fineprint">
+        {a.snapshot
+          ? 'Wallex · Virtual funds · Simulated execution'
+          : 'Simulated prices and funds · Educational use only'}
+      </p>
     </>
   )
 }
@@ -203,7 +239,9 @@ export function MarketSearch({ value, onChange }: { value: string; onChange: (s:
   )
 }
 export function matches(a: Asset, query: string) {
-  return (a.symbol + ' / USD ' + a.name).toLowerCase().includes(query.trim().toLowerCase())
+  return (a.symbol + ' / ' + (a.snapshot?.quoteAsset ?? 'USD') + ' ' + a.name)
+    .toLowerCase()
+    .includes(query.trim().toLowerCase())
 }
 export function MarketList() {
   const { assets } = useApp()
@@ -216,8 +254,9 @@ export function MarketList() {
       (category === 'All assets' || category === a.category) &&
       matches(a, query),
   )
-  const avg = assets.reduce((sum, a) => sum + a.change, 0) / assets.length
-  const up = assets.filter((a) => a.change > 0).length
+  const known = assets.filter(available)
+  const avg = known.reduce((sum, a) => sum + a.change, 0) / known.length
+  const up = known.filter((a) => a.change > 0).length
   return (
     <>
       <Header mode="center" title="Markets" />
@@ -225,22 +264,23 @@ export function MarketList() {
       <Segments options={['All', 'Watchlist']} value={filter} onChange={setFilter} label="Market list" />
       <div className="row section">
         <h2>Market overview</h2>
-        <small>Simulated</small>
+        {assets[0]?.snapshot ? <small>USDT · Spot</small> : <small>Simulated</small>}
       </div>
+      <Source snapshot={assets[0]?.snapshot} />
       <div className="card overview">
         <div>
           Advancing
           <b>
-            {up} / {assets.length}
+            {up} / {known.length}
           </b>
         </div>
         <div>
-          24h average<b className={tone(avg)}>{pct(avg)}</b>
+          24h average<b className={tone(avg)}>{known.length ? pct(avg) : '—'}</b>
         </div>
         <div>
           Sentiment
           <b className={tone(avg)}>
-            {Math.abs(avg) < 0.1 ? 'Neutral' : avg < 0 ? 'Bearish' : 'Bullish'}
+            {!known.length ? '—' : Math.abs(avg) < 0.1 ? 'Neutral' : avg < 0 ? 'Bearish' : 'Bullish'}
           </b>
         </div>
       </div>

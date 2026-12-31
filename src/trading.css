@@ -462,3 +462,139 @@
     transform: none !important;
   }
 }
+.source,
+.chart-details {
+  display: block;
+  color: #b2c6df;
+  margin: 6px 0;
+  font-size: 11.5px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.source b {
+  text-transform: capitalize;
+  color: #c6dbf3;
+  font-weight: 600;
+}
+.source b.live {
+  color: #53dfa8;
+}
+.source b.stale,
+.source b.unavailable {
+  color: #ffcc89;
+}
+.hero .source {
+  margin-bottom: 0;
+}
+.no-spark {
+  display: grid;
+  place-items: center;
+  color: #869cba;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .price-update {
+    animation: update-ink 380ms ease-out;
+  }
+  @keyframes update-ink {
+    from {
+      color: #97ceff;
+    }
+  }
+}
+.market-item .pair b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.quote {
+  min-width: 0;
+  max-width: 44%;
+}
+.market-item .quote b {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+.market-row {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 59px;
+}
+.figure {
+  min-width: 0;
+  width: 100%;
+  overflow: hidden;
+}
+.chart-details {
+  margin: 0 0 6px;
+}
+.pair-button,
+.funds,
+.estimate,
+.review-part,
+.terms dd,
+.holding div,
+.order div,
+.ticker,
+.pulse,
+.valuation,
+.archive {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.pair-button {
+  font-size: clamp(15px, 4.6vw, 19px);
+}
+.valuation,
+.funds,
+.estimate {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.order div + div,
+.holding div + div {
+  max-width: 45%;
+}
+.archive {
+  padding: 14px;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.archive summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+.archive p {
+  margin: 8px 0;
+}
+.insight {
+  border-top: 1px solid #a0ccff22;
+  padding-top: 9px;
+  margin: 12px 0;
+}
+.insight dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin: 9px 0;
+}
+.insight dl div {
+  background: #0b1c32;
+  border-radius: 10px;
+  padding: 9px;
+}
+.insight dt,
+.insight small {
+  display: block;
+  font-size: 12px;
+  color: #b8cdea;
+}
+.insight dd {
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.consent {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  min-height: 44px;
+}

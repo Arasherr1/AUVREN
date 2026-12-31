@@ -14,8 +14,10 @@ import {
 } from 'lucide-react'
 import type { Conversation, Intelligence as Workspace } from '../../shared/core'
 import type { Asset } from '../../shared/engine'
-import { useApp, useData, api } from '../app'
+import { useApp, useData, api, nativeCurrency, stamp } from '../app'
 import { Header, Sheet, Coin, Sparkline, State } from '../ui'
+import { nativeTelegram } from '../telegram'
+import { Source } from '../Freshness'
 import { requestId } from '../request-id'
 import { Action, useTask } from './common'
 
@@ -23,20 +25,25 @@ const Markdown = lazy(() => import('react-markdown'))
 
 function Briefing({ asset }: { asset: Asset }) {
   const { change, spark } = asset
-  const range = ((Math.max(...spark) - Math.min(...spark)) / asset.price) * 100
+  const range = asset.snapshot
+    ? asset.snapshot.high24h && asset.snapshot.low24h
+      ? ((Number(asset.snapshot.high24h) - Number(asset.snapshot.low24h)) / asset.price) * 100
+      : null
+    : ((Math.max(...spark) - Math.min(...spark)) / asset.price) * 100
   const momentum = Math.abs(change) < 0.5 ? 'mixed' : change > 0 ? 'positive' : 'negative'
   return (
     <section className="card sec-brief">
       <div className="row">
         <h2>Market briefing</h2>
-        <span>Rule-based · 24h</span>
+        <span>{asset.snapshot ? 'Calculated' : 'Rule-based'} · 24h</span>
       </div>
       <p>
-        Momentum <strong>{momentum}</strong>
+        Momentum <strong>{asset.snapshot?.change24hPercent === null ? 'unknown' : momentum}</strong>
       </p>
       <p>
-        Price range <strong>{range.toFixed(1)}%</strong>
+        Price range <strong>{range === null ? '—' : range.toFixed(1) + '%'}</strong>
       </p>
+      <Source snapshot={asset.snapshot} />
       <div aria-hidden className="sec-brief-chart">
         <Sparkline data={spark} color="#31bcff" />
       </div>
@@ -91,7 +98,7 @@ function MessageHistory({
                       key={thread.id}
                       title={thread.title}
                       icon={MessageSquare}
-                      hint={thread.symbol + ' / USD'}
+                      hint={thread.symbol}
                       onClick={() => open(thread)}
                     />
                   ))}
@@ -123,6 +130,7 @@ function Chat({ initial }: { initial: Workspace }) {
   const [history, setHistory] = useState(false)
   const [thread, setThread] = useState<Conversation>()
   const [draft, setDraft] = useState('')
+  const [explain, setExplain] = useState(false)
   const [prompt, setPrompt] = useState('')
   const send = useTask()
   const erase = useTask()
@@ -142,6 +150,7 @@ function Chat({ initial }: { initial: Workspace }) {
     setHistory(false)
     setThread(selected)
     setDraft('')
+    setExplain(false)
     send.clear()
     erase.clear()
     if (selected) setSymbol(selected.symbol)
@@ -159,6 +168,7 @@ function Chat({ initial }: { initial: Workspace }) {
         symbol,
         conversationId: thread?.id,
         ...(offerGemma && consent && { useGemma: true }),
+        ...(workspace.externalAvailable && explain ? { explain: true } : {}),
       }
       const payload = JSON.stringify(body)
       // If a reply was lost, retry the same request without spending the quota twice.
@@ -167,6 +177,7 @@ function Chat({ initial }: { initial: Workspace }) {
         const next = await api<Workspace>('/api/ai', { ...body, requestId: retry.current.id })
         retry.current = null
         setWorkspace(next)
+        setExplain(false)
         setThread(next.conversations.find((c) => c.id === thread?.id) ?? next.conversations[0])
       } catch (e) {
         setDraft(question)
@@ -186,8 +197,10 @@ function Chat({ initial }: { initial: Workspace }) {
     <>
       <div className="sec-ai-tools">
         <label className="card sec-selector">
-          <Coin symbol={symbol} size={28} />
-          <strong>{symbol} / USD</strong>
+          <Coin symbol={symbol} instrumentId={asset?.snapshot?.instrumentId} size={28} />
+          <strong>
+            {symbol} / {nativeCurrency}
+          </strong>
           <ChevronDown aria-hidden size={20} />
           <select
             aria-label="Analysis asset"
@@ -198,6 +211,7 @@ function Chat({ initial }: { initial: Workspace }) {
               setSymbol(event.target.value)
             }}
           >
+            {!asset && <option value={symbol}>{symbol} · Unavailable</option>}
             {assets.map((a) => (
               <option key={a.symbol} value={a.symbol}>
                 {a.name} ({a.symbol})
@@ -229,7 +243,8 @@ function Chat({ initial }: { initial: Workspace }) {
           <span>
             <strong>Use Gemma 4</strong> · {workspace.gemmaRemaining} left today
             <span id="gemma-privacy">
-              Cloudflare receives your question and simulated figures. Leave out personal details.
+              Cloudflare receives a topic, language and trend category only. Your question and account
+              details stay here.
             </span>
           </span>
           <input
@@ -239,13 +254,20 @@ function Chat({ initial }: { initial: Workspace }) {
             aria-describedby="gemma-privacy"
             disabled={send.pending}
             checked={consent}
-            onChange={(event) => setConsent(event.target.checked)}
+            onChange={(event) => {
+              setConsent(event.target.checked)
+              setExplain(false)
+            }}
           />
         </label>
       )}
       {!inThread ? (
         <>
-          {asset && <Briefing asset={asset} />}
+          {asset ? (
+            <Briefing asset={asset} />
+          ) : (
+            <p className="legend">Market unavailable · Educational questions are still welcome.</p>
+          )}
           <div className="card sec-actions">
             <Action
               disabled={exhausted}
@@ -285,6 +307,11 @@ function Chat({ initial }: { initial: Workspace }) {
                 >
                   Volatility
                 </button>
+                {nativeTelegram && (
+                  <button disabled={exhausted} onClick={() => ask('Compare BTC and ETH volatility.')}>
+                    BTC vs ETH
+                  </button>
+                )}
               </div>
             </div>
           </section>
@@ -301,8 +328,14 @@ function Chat({ initial }: { initial: Workspace }) {
                 <p dir="auto">{message.text}</p>
               ) : (
                 <>
-                  <strong>{message.source === 'ai' ? 'AI generated' : 'Rule-based explanation'}</strong>
-                  <Suspense fallback={<p dir="auto">{message.text}</p>}>
+                  <strong>
+                    {message.source === 'calculated' || message.inference === 'generated'
+                      ? 'AUVREN Intelligence · Calculated analytics'
+                      : message.source === 'ai'
+                        ? 'AI generated'
+                        : 'Rule-based explanation'}
+                  </strong>
+                  <Suspense fallback={<p>{message.text}</p>}>
                     <Markdown
                       components={{ p: ({ children }) => <p dir="auto">{children}</p> }}
                       skipHtml
@@ -322,6 +355,44 @@ function Chat({ initial }: { initial: Workspace }) {
                       {message.text}
                     </Markdown>
                   </Suspense>
+                  {message.insight && (
+                    <section className="insight">
+                      <small>
+                        {message.insight.provider === 'ledger'
+                          ? 'Paper ledger'
+                          : 'Wallex · ' + message.insight.symbol}{' '}
+                        · {message.insight.timeframe} ·{' '}
+                        {message.insight.dataTimestamp
+                          ? stamp(message.insight.dataTimestamp)
+                          : 'Time unavailable'}
+                      </small>
+                      <dl>
+                        {message.insight.metrics.map(({ label, value }, index) => (
+                          <div key={index}>
+                            <dt>{label}</dt>
+                            <dd>{value}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                      {message.insight.limitations.map((limit, i) => (
+                        <small key={i}>{limit}</small>
+                      ))}
+                    </section>
+                  )}
+                  {message.inference === 'generated' && message.explanation && (
+                    <>
+                      <strong>
+                        AI-generated explanation ·{' '}
+                        {message.model === 'gemma' ? 'Gemma 4' : 'Hugging Face'}
+                      </strong>
+                      <p dir="auto">{message.explanation}</p>
+                    </>
+                  )}
+                  {message.inference && !['generated', 'disabled'].includes(message.inference) && (
+                    <small>
+                      External AI · {message.inference}. Calculated analytics are still available.
+                    </small>
+                  )}
                 </>
               )}
             </div>
@@ -332,7 +403,11 @@ function Chat({ initial }: { initial: Workspace }) {
                 {prompt}
               </p>
               <div ref={latest} className="sec-pending" role="status">
-                Preparing your explanation…
+                {consent
+                  ? 'Calculating · Waiting for Gemma 4…'
+                  : explain
+                    ? 'Calculating · Waiting for the model queue…'
+                    : 'Preparing your explanation…'}
               </div>
             </>
           )}
@@ -342,6 +417,20 @@ function Chat({ initial }: { initial: Workspace }) {
         <p className="negative sec-chat-error" role="alert">
           {send.error}
         </p>
+      )}
+      {workspace.externalAvailable && (
+        <label className="consent">
+          <input
+            type="checkbox"
+            checked={explain}
+            disabled={send.pending}
+            onChange={(e) => {
+              setExplain(e.target.checked)
+              setConsent(false)
+            }}
+          />
+          Add an AI explanation for this question. Only a topic and trend category go to Hugging Face.
+        </label>
       )}
       <form
         className="card sec-compose"
@@ -376,7 +465,11 @@ function Chat({ initial }: { initial: Workspace }) {
           {workspace.remaining}/{workspace.dailyLimit} questions left today
           {workspace.deepDive ? ' · Deep dive on' : ''}
         </p>
-        <p>Simulated data for learning only.</p>
+        <p>
+          {nativeTelegram
+            ? 'Educational analysis · Virtual positions · No news feed'
+            : 'Simulated data for learning only.'}
+        </p>
       </div>
       {history && (
         <MessageHistory

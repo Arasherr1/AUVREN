@@ -167,7 +167,7 @@ function AccountSheet({
               <h3>Privacy</h3>
               <p>
                 {nativeTelegram
-                  ? 'Telegram verifies each request. Your Telegram ID, settings, simulated trades, watchlist, credits and chats stay in the bot’s database. Your name comes from the current launch.'
+                  ? 'Telegram verifies each request. Your Telegram ID, settings, simulated trades, watchlist, credits and chats stay in the bot’s database. Your name comes from the current launch. Wallex receives market symbols only. Optional AI explanations can send a topic and trend category to Hugging Face or Cloudflare. Gemma also receives a language choice. No identity or question text is sent.'
                   : 'AUVREN stores your profile, settings, simulated trades, watchlist, rewards and conversations. When enabled, Workers AI receives simulated facts about your selected topic. Your message stays in the app.'}{' '}
                 Keep sensitive information out of chats.
               </p>
@@ -195,8 +195,10 @@ function AccountSheet({
               </p>
               <h3>Can I withdraw my balance?</h3>
               <p>
-                All prices and funds are simulated. AUV credits unlock learning tools here and have no
-                cash value.
+                {nativeTelegram
+                  ? 'Wallex reference prices are for practice. Cash, fees and trades are simulated.'
+                  : 'All prices and funds are simulated.'}{' '}
+                AUV credits unlock learning tools here and have no cash value.
               </p>
               <h3>Did an order go through?</h3>
               <p>
@@ -272,9 +274,10 @@ export function Account() {
       {data ? (
         <button className="row card sec-balance" onClick={() => go('portfolio')}>
           <span>
-            Practice account<strong>{money(data.value)}</strong>
+            {data.valuation === 'partial' ? 'Partial valuation' : 'Practice account'}
+            <strong>{money(data.value, 2, data.currency)}</strong>
           </span>
-          <span>For demo trading</span>
+          <span>{nativeTelegram ? 'Paper trading' : 'For demo trading'}</span>
         </button>
       ) : (
         <State error={error} retry={reload} />

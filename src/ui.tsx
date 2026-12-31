@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { ArrowLeft, Bell, Bitcoin, Check, RefreshCw } from 'lucide-react'
+import { ArrowLeft, Bell, Check, RefreshCw } from 'lucide-react'
 import { useApp } from './app'
 import { SegmentedControl } from './motion/segmented-control'
 import { AnimatedNumber as Counter } from './motion/animated-number'
@@ -26,6 +26,7 @@ export function Glyph({ name, size = 24 }: { name: string; size?: number }) {
       style={{
         width: size,
         height: size,
+
         maskImage: `url('/icons/${name}.svg')`,
         WebkitMaskImage: `url('/icons/${name}.svg')`,
       }}
@@ -117,68 +118,7 @@ export function AnimatedNumber({ value, decimals = 2 }: { value: number; decimal
     />
   )
 }
-const coins: Record<string, string> = {
-  TON: '#009beb',
-  BTC: '#f18b16',
-  ETH: '#576fcd',
-  SOL: '#13182d',
-  USD: '#08774f',
-  XRP: '#293750',
-  BNB: '#e3a208',
-  DOGE: '#ab8323',
-  XAU: '#c99426',
-  AAPL: '#45526f',
-  TSLA: '#b33a42',
-  NVDA: '#447627',
-  MSFT: '#166ab6',
-}
-export function Coin({ symbol, size = 32 }: { symbol: string; size?: number }) {
-  const graphics: Record<string, ReactNode> = {
-    TON: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinejoin="round">
-        <path d="M12 20.8 3 5.9Q2.2 4.4 4.2 4.4h15.6q2 0 1.2 1.5Z M12 4.4V20" />
-      </svg>
-    ),
-    USDT: '₮',
-    USD: '$',
-    BTC: <Bitcoin size={size * 0.7} strokeWidth={2.8} />,
-    ETH: (
-      <svg viewBox="0 0 24 24" fill="white">
-        <path d="M12 1 5.3 12 12 16 18.7 12ZM5.3 13.6 12 23l6.7-9.4-6.7 4Z" />
-        <path opacity=".35" fill="#2b3990" d="M12 1v15l6.7-4ZM12 23v-5.4l6.7-4Z" />
-      </svg>
-    ),
-    SOL: (
-      <svg viewBox="0 0 24 24">
-        <path fill="#68efbf" d="M5 4H22L19 8H2Z" />
-        <path fill="#68bbef" d="M2 10H19L22 14H5Z" />
-        <path fill="#9c75ee" d="M5 16H22L19 20H2Z" />
-      </svg>
-    ),
-    XRP: 'X',
-    BNB: '❖',
-    DOGE: 'Ð',
-    MSFT: '⊞',
-    XAU: 'Au',
-    WTI: 'Oil',
-    NVDA: 'N',
-    TSLA: 'T',
-  }
-  return (
-    <span
-      className="coin"
-      aria-hidden="true"
-      style={{
-        width: size,
-        height: size,
-        backgroundColor: coins[symbol] || '#234273',
-        fontSize: size * 0.51,
-      }}
-    >
-      {graphics[symbol] ?? symbol[0]}
-    </span>
-  )
-}
+export { AssetIcon as Coin } from './AssetIcon'
 export function State({ error, retry, empty }: { error?: string; retry?: () => void; empty?: string }) {
   if (!error && !empty)
     return (
