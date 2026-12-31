@@ -27,4 +27,6 @@ The [production notices](public/DEPENDENCY-LICENSES.txt) include installed versi
 
 The [Telegram Web App SDK](https://core.telegram.org/bots/webapps#initializing-mini-apps) loads from its official URL. It is not vendored. No AI model weights are bundled. The optional hosted model and license are documented in [docs/AI.md](docs/AI.md).
 
-The AUVREN and AUV identities and five custom navigation symbols came from the supplied project handoff. The additional AUV sizes preserve the source paths. No permission to redistribute those assets is implied by the open-source licenses above. The supplied design reference images are excluded.
+The [Telegram Serverless CLI](https://www.npmjs.com/package/@tgcloud/cli) 0.3.0 and esbuild 0.28.2 are MIT-licensed development tools. The serverless runtime supplies the sdk and sdk/db imports.
+
+The current AUVREN Prism header mark and mint AUV currency symbol come from the project repository. The additional AUV sizes preserve the symbol. No permission to redistribute those assets is implied by the open-source licenses above. The supplied design reference images are excluded.

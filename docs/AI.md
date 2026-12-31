@@ -1,5 +1,9 @@
 # Intelligence operating guide
 
+The primary Telegram Serverless build runs [local educational rules](../serverless/community.ts) with no model or Cloudflare integration. It stores at most 10 threads of 6 exchanges per account and allows 40 questions per UTC day. The optional model details below apply only to the separate Worker target.
+
+## Optional Worker adapter
+
 The standalone browser demo always uses educational rules. Only verified Telegram sessions can reach a hosted model. The shipping configuration has no AI binding and no opt-in flag. It works entirely with local educational rules. This also applies to local development, automated tests and the deployment dry run. No hosted model was invoked to test this project.
 
 ## Model and cost checks

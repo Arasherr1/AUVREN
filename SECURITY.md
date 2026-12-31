@@ -4,11 +4,21 @@
 
 AUVREN is a simulation. It has no external order execution, wallet, payment, exchange, deposit, withdrawal, token minting, transfer or cash-out endpoint. Credits cannot affect simulated cash. Never add real credentials or monetary assets to a test fixture.
 
+## Telegram Serverless
+
+The native build has one public static site and one Telegram-authenticated endpoint. Only Telegram's verified `ctx.initData` identifies the owner. Neither a supplied client profile nor `initDataUnsafe` can establish identity. A login must be within five minutes of issue, allowing 30 seconds of forward clock skew. Calls for an established launch expire after 24 hours or earlier if the platform refuses them. A per-launch random UUID binds reloads to the same tab. It cannot authenticate without Telegram. A newer launch supersedes the previous session. A different nonce with the same timestamp is refused. WebViews without session storage can require reopening the app after reload.
+
+A signed-in user can delete their account and fills together. A minimal replay marker retains the Telegram ID and launch timestamp. New-account creation reclaims up to eight markers older than 330 seconds per operation, so actual retention depends on activity. Display name and username come from the current verified launch. Raw launch strings, bot API tokens and profile images are not stored in the database. Alert, preference, order and chat writes are scoped to the verified user. Use the BotFather privacy settings to document stored data, recovery windows and contacts. Verify provider encryption at rest and separate key storage before accepting user data under [Telegram's terms](https://telegram.org/tos/bot-developers).
+
+Atomic Telegram cache counters bound per-user login attempts to 25, reads to 180 and other writes to 50 per minute. Cache eviction may reset a counter. Ledger integrity, chat receipts and the educational quota are checked separately in SQLite. Unexpected exceptions return a fixed error. The native build makes no inference calls. Never log launch data, CLI tokens, private chats, session IDs or database rows. Protect the ignored `.tgcloud/` folder. Rotate compromised CLI credentials through BotFather and review the deployed code and database immediately. The Telegram CLI's remote run command accepts synthetic contexts and accesses the real database, so CLI access is privileged.
+
+## Optional Worker authentication
+
 Browser inputs, account names, SDK data, market symbols, model output and client clocks are untrusted. Only the server processes a Telegram launch. It validates the WebAppData HMAC using Web Crypto and the bot-specific secret, rejects duplicate keys and malformed data, verifies the user and accepts a new launch up to five minutes old with at most thirty seconds of positive clock skew. Signed launch hashes are consumed by a unique database insertion in the session-creation batch. The same signed launch with its already authenticated cookie can reload without renewing expiry. Logging out invalidates that cookie. A new launch from Telegram is then required.
 
 Two random UUIDs form each opaque session token. Only a SHA-256 digest is stored. Cookies are host-only, Secure, HttpOnly and scoped to the root path. Telegram uses SameSite=None and Partitioned for Web embedding. Standalone demo uses SameSite=Lax and a separate name. A browser blocking third-party storage can require the native Telegram client. The UI never reads auth cookies. Every post-login call includes a tab-local expected account ID. A different session owner results in a 401 even if a second tab rotated a valid cookie. The ID is a consistency check, never a source of authority.
 
-## Defenses
+## Worker defenses
 
 - Enforce Origin and Fetch Metadata when present. No cross-origin preflight or CORS grant is provided. All mutations require JSON and a custom header. Body reading stops at 16 KiB. Do not relax these checks for cross-site clients.
 - All database values are bound parameters. Use session-scoped queries, typed allowlists, D1 constraints and atomic operations for any new features. No administrative endpoint is shipped.
@@ -18,7 +28,7 @@ Two random UUIDs form each opaque session token. Only a SHA-256 digest is stored
 - Never record raw requests, Telegram launch strings, prompts, cookies, tokens or credentials in logs. The Worker returns fixed errors on unexpected failures. Avoid enabling request-body tracing or sharing unredacted screenshots of developer tools. Local browser traces stay in ignored test output and use synthetic data.
 - Production secrets belong in Workers Secrets. The example file is blank. Never put bot credentials under a VITE_ variable, in a URL or in GitHub Actions. CI has no Cloudflare credentials or permission to deploy. No webhook is needed. If bot update handling is added later, require Telegram's webhook secret and durable update ID deduplication first.
 
-## Retention and incident handling
+## Worker retention and incident handling
 
 Telegram sign-in stores the internal account ID, Telegram identifier, display name, optional username and sanitized photo URL. The UI renders initials. Sessions expire after 24 hours for Telegram and seven days for the standalone demo. Expiry immediately prevents access. New launches reclaim expired sessions and demo profiles in limited batches. Manual demo sign-out deletes the demo immediately. The Telegram profile, preferences, positions, simulated fills and AUV history persist until deletion.
 
