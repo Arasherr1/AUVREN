@@ -152,6 +152,13 @@ function Ticket({ asset }: { asset: Asset }) {
   const [input, setInput] = useState<'amount' | 'quantity'>('amount')
   const [value, setValue] = useState('')
   const [quote, setQuote] = useState<Quote>()
+  const wasReviewing = useRef(false)
+  useEffect(() => {
+    // Wait for the native modal to unmount before returning focus. WebKit
+    // may reject a focus call while the form is still inert.
+    if (!quote && wasReviewing.current) reviewButton.current?.focus({ preventScroll: true })
+    wasReviewing.current = !!quote
+  }, [quote])
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const buy = side === 'buy'
@@ -197,84 +204,86 @@ function Ticket({ asset }: { asset: Asset }) {
   }
   return (
     <section className="ticket">
-      <Segments
-        options={['Buy', 'Sell']}
-        label="Order side"
-        className={side}
-        value={buy ? 'Buy' : 'Sell'}
-        onChange={(s) => {
-          setSide(s === 'Buy' ? 'buy' : 'sell')
-          edit('')
-        }}
-      />
-      {!available ? (
-        <State error={portfolio.error} retry={portfolio.reload} />
-      ) : (
-        <>
-          <div className="row funds">
-            <label htmlFor="order">
-              {amount ? 'Order amount' : 'Quantity'} ({amount ? 'USD' : asset.symbol})
-            </label>
-            <span>Available {buy ? money(cash) : units(holding) + ' ' + asset.symbol}</span>
-          </div>
-          <div className="entry">
-            <input
-              id="order"
-              inputMode="decimal"
-              autoComplete="off"
-              value={value}
-              maxLength={18}
-              placeholder="0.00"
-              aria-invalid={!!issue}
-              onChange={(e) => edit(e.target.value)}
-            />
+      <fieldset className="min-w-0" disabled={busy}>
+        <Segments
+          options={['Buy', 'Sell']}
+          label="Order side"
+          className={side}
+          value={buy ? 'Buy' : 'Sell'}
+          onChange={(s) => {
+            setSide(s === 'Buy' ? 'buy' : 'sell')
+            edit('')
+          }}
+        />
+        {!available ? (
+          <State error={portfolio.error} retry={portfolio.reload} />
+        ) : (
+          <>
+            <div className="row funds">
+              <label htmlFor="order">
+                {amount ? 'Order amount' : 'Quantity'} ({amount ? 'USD' : asset.symbol})
+              </label>
+              <span>Available {buy ? money(cash) : units(holding) + ' ' + asset.symbol}</span>
+            </div>
+            <div className="entry">
+              <input
+                id="order"
+                inputMode="decimal"
+                autoComplete="off"
+                value={value}
+                maxLength={18}
+                placeholder="0.00"
+                aria-invalid={!!issue}
+                onChange={(e) => edit(e.target.value)}
+              />
+              <button
+                aria-label={`${amount ? 'USD' : asset.symbol} · Switch amount and quantity`}
+                onClick={() => {
+                  setInput(amount ? 'quantity' : 'amount')
+                  edit('')
+                }}
+              >
+                {amount ? 'USD' : asset.symbol} <ChevronDown size={14} />
+              </button>
+              <button className="text-link" onClick={max}>
+                Max
+              </button>
+            </div>
+            <div className="row estimate">
+              <span>
+                ≈{' '}
+                {value && valid
+                  ? amount
+                    ? units(quantity) + ' ' + asset.symbol
+                    : money(dollars)
+                  : amount
+                    ? '0 ' + asset.symbol
+                    : '$0.00'}
+              </span>
+              <span>{valid && n > 0 ? 'Fee ≈ ' + money(fee) : 'Market · 0.1% fee'}</span>
+            </div>
+            {(issue || error) && (
+              <p role="alert" className="issue">
+                {issue || error}
+              </p>
+            )}
             <button
-              aria-label={`${amount ? 'USD' : asset.symbol} · Switch amount and quantity`}
-              onClick={() => {
-                setInput(amount ? 'quantity' : 'amount')
-                edit('')
-              }}
+              ref={reviewButton}
+              tabIndex={0}
+              className={buy ? 'success' : 'sell-btn'}
+              disabled={busy || !!issue || !value}
+              onClick={review}
             >
-              {amount ? 'USD' : asset.symbol} <ChevronDown size={14} />
+              {busy ? 'Getting quote…' : 'Review demo order'}
             </button>
-            <button className="text-link" onClick={max}>
-              Max
-            </button>
-          </div>
-          <div className="row estimate">
-            <span>
-              ≈{' '}
-              {value && valid
-                ? amount
-                  ? units(quantity) + ' ' + asset.symbol
-                  : money(dollars)
-                : amount
-                  ? '0 ' + asset.symbol
-                  : '$0.00'}
-            </span>
-            <span>{valid && n > 0 ? 'Fee ≈ ' + money(fee) : 'Market · 0.1% fee'}</span>
-          </div>
-          {(issue || error) && (
-            <p role="alert" className="issue">
-              {issue || error}
-            </p>
-          )}
-          <button
-            ref={reviewButton}
-            className={buy ? 'success' : 'sell-btn'}
-            disabled={busy || !!issue || !value}
-            onClick={review}
-          >
-            {busy ? 'Getting quote…' : 'Review demo order'}
-          </button>
-        </>
-      )}
+          </>
+        )}
+      </fieldset>
       {quote && (
         <Review
           quote={quote}
           close={() => {
             setQuote(undefined)
-            requestAnimationFrame(() => reviewButton.current?.focus({ preventScroll: true }))
           }}
           filled={() => {
             edit('')
@@ -298,7 +307,7 @@ export default function Trade() {
   const reload = market.reload
   useEffect(() => {
     const timer = setInterval(() => {
-      if (!document.hidden) reload()
+      if (navigator.onLine && !document.hidden) reload()
     }, 60000)
     return () => clearInterval(timer)
   }, [reload, range, symbol])

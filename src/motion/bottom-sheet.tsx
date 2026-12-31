@@ -61,6 +61,23 @@ export function Sheet({
   return createPortal(
     <dialog
       ref={sheetRef}
+      onKeyDown={(event) => {
+        if (event.key !== 'Tab') return
+        const controls = Array.from(
+          event.currentTarget.querySelectorAll<HTMLElement>(
+            'button:enabled, input:enabled, select:enabled, textarea:enabled, [tabindex="0"]',
+          ),
+        ).filter((el) => el.tabIndex >= 0 && el.getClientRects().length > 0)
+        const index = controls.findIndex((el) => el === document.activeElement)
+        if (!controls.length) {
+          event.preventDefault()
+          return
+        }
+        if (index < 0 || (event.shiftKey ? index === 0 : index === controls.length - 1)) {
+          event.preventDefault()
+          controls[event.shiftKey ? controls.length - 1 : 0].focus()
+        }
+      }}
       onCancel={(e) => {
         e.preventDefault()
         dismiss()

@@ -47,7 +47,10 @@ export function connectBack(enabled: boolean, goBack: () => void) {
     else goBack()
   }
   button.onClick(click)
-  return () => button.offClick(click)
+  return () => {
+    button.offClick(click)
+    button.hide()
+  }
 }
 export function setupViewport() {
   if (inTelegram && telegram) {

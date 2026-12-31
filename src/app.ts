@@ -103,7 +103,13 @@ export function useData<T>(path: string | null) {
         if (current) setResult({ path, data, error: '', loading: false })
       })
       .catch((e) => {
-        if (current) setResult({ path, error: e.message, loading: false })
+        if (current)
+          setResult((prev) => ({
+            path,
+            data: path === '/api/markets' && prev.path === path ? prev.data : undefined,
+            error: e.message,
+            loading: false,
+          }))
       })
     return () => {
       current = false

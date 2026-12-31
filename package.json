@@ -17,6 +17,7 @@
     "lint": "eslint .",
     "test": "vitest run --exclude '**/*.integration.test.ts'",
     "e2e": "node scripts/local-test.mjs browser",
+    "webkit": "node scripts/local-test.mjs webkit",
     "format": "prettier --write src worker tests shared",
     "integration": "node scripts/local-test.mjs integration",
     "verify": "pnpm check && pnpm lint && pnpm test && pnpm build && pnpm integration && pnpm e2e && pnpm dry-run"

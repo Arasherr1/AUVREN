@@ -96,7 +96,7 @@ function Workspace({ initial, signedOut }: { initial: Account; signedOut: () => 
   }, [page, back])
   useEffect(() => {
     const resume = () => {
-      if (!document.hidden && data && Date.now() - data.asOf > 60000) reload()
+      if (navigator.onLine && !document.hidden && data && Date.now() - data.asOf > 60000) reload()
     }
     document.addEventListener('visibilitychange', resume)
     const t = setInterval(resume, 65000)
@@ -135,6 +135,11 @@ function Workspace({ initial, signedOut }: { initial: Account; signedOut: () => 
             <WifiOff size={16} />
             Offline · reconnect to update
           </div>
+        )}
+        {error && data && (
+          <button className="offline w-full" onClick={reload}>
+            Market refresh failed · Retry
+          </button>
         )}
         <Boundary>
           <Suspense fallback={<State />}>

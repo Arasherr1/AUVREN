@@ -92,7 +92,9 @@
   width: 93%;
   box-shadow:
     0 -1px 0 #59c6ff,
-    0 -7px 18px #006bffc9;
+    0 -7px 18px #006bffc9,
+    inset 0 1px 0 #4fbaff,
+    inset 0 5px 12px #007af276;
 }
 .brief::before {
   width: 73%;
@@ -103,17 +105,19 @@
   box-shadow:
     0 -1px 0 #7cd7ff,
     0 -7px 18px #0873ffcf,
-    inset 0 5px 17px #0873ff73;
+    inset 0 1px 0 #87d5ff,
+    inset 0 7px 15px #0873ffab;
 }
 .brief::after {
   width: 78%;
-  right: -46%;
-  top: 86%;
+  right: -42%;
+  top: 81%;
   transform: rotate(-32deg);
   box-shadow:
     0 -1px 0 #1fc58e,
     0 -6px 19px #02bc8c8c,
-    inset 0 8px 18px #14c7848c;
+    inset 0 1px 0 #23e0a5,
+    inset 0 9px 16px #14c784a1;
 }
 .overview::before,
 .review-card::before {
@@ -127,7 +131,9 @@
   transform: rotate(-37deg);
   box-shadow:
     0 -1px 0 #1fc58e,
-    0 -7px 18px #02bc8c87;
+    0 -7px 18px #02bc8c87,
+    inset 0 1px 0 #1fc58e,
+    inset 0 6px 12px #02bc8c66;
 }
 @media (min-width: 481px) {
   body {
