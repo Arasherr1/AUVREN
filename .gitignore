@@ -16,3 +16,7 @@ wrangler.production.jsonc
 .tgcloud/
 dist-telegram/
 tgcloud/lib/auvren.js
+
+__pycache__/
+.venv/
+*.pyc

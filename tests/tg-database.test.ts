@@ -143,6 +143,38 @@ describe('Telegram endpoint on the declared SQLite schema', () => {
     expect((await fresh.login()).id).not.toBe(id)
     expect((await fresh.ok<Portfolio>('portfolio')).cash).toBe(10000)
   })
+  it('isolates the public market cache from favorites, launch and mutation routes', async () => {
+    const a = client(81),
+      b = client(82)
+    await Promise.all([a.login(), b.login()])
+    const listing = () => a.ok<import('../shared/engine').Markets>('markets')
+    const catalog = await listing()
+    expect(catalog.provider).toBe('wallex')
+    expect(
+      catalog.assets.every((row) => row.category === 'Crypto' && row.snapshot?.quoteAsset === 'USDT'),
+    ).toBe(true)
+    await a.ok('watchlist', { symbol: 'BTC', favorite: false })
+    const other = await b.ok<import('../shared/engine').Markets>('markets')
+    expect(other.assets.find((a) => a.symbol === 'BTC')?.favorite).toBe(true)
+    expect((await listing()).assets.find((a) => a.symbol === 'BTC')?.favorite).toBe(false)
+    expect(runtime.feed.calls.filter((p) => p.includes('/markets'))).toHaveLength(1)
+    const count = runtime.feed.calls.length
+    for (const path of [
+      'markets/https://example.invalid',
+      'markets/BTC?range=1D&price=1',
+      'markets/BTC?range=7M',
+      'markets/BTC%27',
+      'markets/../accounts',
+      'wallet',
+      'orders/withdraw',
+    ]) {
+      expect((await a.call(path)).error?.status).toBeGreaterThanOrEqual(400)
+    }
+    expect((await a.call('markets/BTC?range=1D', { price: '1' })).error?.status).toBeGreaterThanOrEqual(
+      400,
+    )
+    expect(runtime.feed.calls.length).toBe(count)
+  })
   it('enforces request budgets before accessing the database', async () => {
     const a = client(17)
     await a.login()

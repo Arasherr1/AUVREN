@@ -1,49 +1,70 @@
-# Intelligence operating guide
+# هوش تحلیلی AUVREN
 
-## Telegram Serverless and Gemma 4
+نسخهٔ Telegram Serverless با دادهٔ عمومی Wallex و دفتر تمرینی همان حساب کار می‌کند. برای پرسش، محاسبه، مقایسه و نمایش سوابق هیچ کلید هوش مصنوعی لازم نیست. متن با برچسب **AUVREN Intelligence · Calculated analytics** محاسبه و توضیح قاعده‌محور است. توضیح اختیاری Gemma 4 تا اتصال خصوصی و تأیید مالک خاموش می‌ماند. [درگاه مجزای Hugging Face](HYBRID-AI.md) نیز غیرفعال است و [پیش‌نیازهای مستقلی](HUGGING-FACE-SETUP.md) دارد.
 
-Telegram hosts the Mini App, endpoint and database. [Gemma 4 26B A4B IT](https://developers.cloudflare.com/workers-ai/models/gemma-4-26b-a4b-it/) runs through Workers AI REST. The [model card](https://huggingface.co/google/gemma-4-26B-A4B-it) lists Apache 2.0. No weights, Worker deployment, D1, gateway or Hugging Face token are needed. [Rule-based lessons](../serverless/community.ts) work without credentials.
+## توضیح اختیاری با Gemma 4
 
-### Private activation
+[Gemma 4 26B A4B IT](https://developers.cloudflare.com/workers-ai/models/gemma-4-26b-a4b-it/) با فراخوانی REST از سرور تلگرام به Workers AI اجرا می‌شود. [کارت مدل](https://huggingface.co/google/gemma-4-26B-A4B-it) مجوز Apache 2.0 را ذکر می‌کند. دریافت وزن‌ها، انتشار Worker، ساخت D1 یا دریافت توکن Hugging Face برای این مسیر لازم نیست.
 
-1. Verify free Serverless usage for the target bot and check the [Cloudflare account plan](https://developers.cloudflare.com/workers-ai/platform/pricing/). Use Workers **Free** with free Gemma access. Stop if payment details, upgrades, prepaid credits or automatic overages are required. The scoped token cannot verify billing. Disable before any plan change.
-2. In the Cloudflare dashboard open **Workers AI → Use REST API → Create a Workers AI API Token**. Restrict it to this account with Workers AI Read and Edit only. Copy its Account ID separately. See [REST setup](https://developers.cloudflare.com/workers-ai/get-started/rest-api/).
-3. After the [Telegram release](../DEPLOYMENT.md), use the linked checkout in a private terminal with Node 24 and the pinned dependencies. If needed, run `pnpm exec tgcloud login` with the separate BotFather Serverless CLI token. Run `pnpm ai:setup`, check the printed app ID, type the exact free-plan confirmation, then enter the Account ID and Workers AI token at the hidden prompts. Never put credentials in command arguments, chat, the frontend or Git. Turn off debug and environment overrides first.
-4. The setup command uses the pinned Telegram CLI's remote run API with a temporary module. It writes **live bot KV** immediately. It adds no public endpoint, runs no inference and performs no billing lookup. Administrators with KV access can read the token. Update the bot privacy notice before enabling it for users.
-5. Open **AI → Use Gemma 4**, try **Explain RSI** and check the answer label and Cloudflare usage. This step consumes free quota. To disable, run `pnpm ai:off` and confirm the app ID. Revoke the old token in Cloudflare. Running setup again replaces the config without resetting the shared budget.
+- پیش از هر راه‌اندازی، طرح **Workers Free**، دسترسی رایگان همین مدل، ظرفیت باقیمانده و توقف قطعی بدون هزینه را در داشبورد حساب مقصد بررسی کنید. اگر وضعیت نامشخص است، مدل خاموش بماند. هر توکن افشاشده را فوراً نزد صادرکننده باطل کنید. توکن را هرگز در چت، مخزن، آرگومان فرمان یا گزارش درج نکنید.
+- [راهنمای اتصال خصوصی](LAUNCH-FA.md) مراحل ورود و کنترل مقصد را توضیح می‌دهد. `pnpm ai:status` با مجوز خواندن، وجود تنظیمات KV، قالب و نشان ذخیره‌شدهٔ طرح رایگان را کنترل می‌کند. در صورت مجوز بررسی اعتبار توکن، `pnpm ai:status --verify` آن را نیز نزد Cloudflare بررسی می‌کند. این دو فرمان مدلی اجرا نمی‌کنند و نمی‌توانند رایگان بودن حساب، مجوز اجرای مدل یا سهمیهٔ باقی‌مانده را تأیید کنند.
+- `pnpm ai:setup` و `pnpm ai:off` از طریق ماژول موقت CLI روی KV واقعی ربات می‌نویسند. هر تغییر به تأیید صریح و جداگانهٔ مالک نیاز دارد. هیچ مسیر مدیریتی عمومی ایجاد نمی‌شود. مدیران دارای دسترسی به KV می‌توانند توکن را بخوانند. تنظیم دوباره، شمارندهٔ مشترک را صفر نمی‌کند.
+- گزینهٔ **Use Gemma 4** در ابتدا خاموش است. پس از رضایت کاربر فقط موضوع آموزشی، دستهٔ وضعیت مانند روند مختلط یا نامعلوم و در صورت نیاز زبان پاسخ می‌توانند به ورودی ثابت مدل افزوده شوند. متن پرسش، سوابق، نام و شناسه، دادهٔ ورود، نماد، قیمت، مانده و ترکیب سبد ارسال نمی‌شوند. موضوع می‌تواند نشانه‌ای از علاقهٔ کاربر باشد. ارائه‌دهنده اطلاعات فنی اتصال سرور را می‌بیند. این موارد را در اطلاعیهٔ حریم خصوصی ربات توضیح دهید.
+- ابتدا سرور پاسخ محاسباتی را همراه رسید روزانه ذخیره می‌کند. تنها پس از موفقیت ثبت، امکان رزرو سهمیه و ارسال درخواست بیرونی وجود دارد. پاسخ مناسب مدل به همان پیام افزوده می‌شود. در صورت تأخیر، رد پاسخ یا قطع سرویس، تحلیل محاسباتی باقی می‌ماند. محدودیت متن و پالایش خروجی، درستی آن را تضمین نمی‌کنند. مدل به ابزار یا ثبت سفارش دسترسی ندارد.
 
-### Free usage and privacy
+### کنترل هزینه و مصرف
 
-- The hard stop is Workers Free, with 10,000 account-wide Neurons per UTC day at the time of writing. The app caps new reservations at 500 calls and 9,000 estimated Neurons per bot per UTC day. Other projects share the Cloudflare allowance. This estimate cannot guarantee a zero bill on a paid account.
-- The Telegram backend limits serialized messages to 2,048 UTF-8 bytes and generation to 200 tokens. It reserves the input byte count plus 128 for chat formatting and the full output limit. Rates are 9,091 input and 27,273 output Neurons per million tokens. Reported usage replaces the estimate when available. Interrupted calls retain their reservations. HTTP 401, 402, 403 and 429 pause new calls through midnight UTC. There is no paid fallback.
-- Each account has 40 questions per UTC day, including at most five opted-in model attempts. Cache hits and failed attempts count toward the five. Clearing history preserves receipts. The bot-wide meter survives account deletion. Ten conversations with six exchanges each are retained. Deep dive remains a local AUV unlock.
-- The opt-in switch starts off. The provider sees only the current question and server-calculated context, which can include simulated portfolio figures. Earlier messages and identity fields stay local. Only identical public preset questions with matching facts may reuse a response for five minutes. No custom questions or portfolio summaries enter the shared cache.
-- If the model is unavailable, late or returns unsuitable text, the saved educational response remains. A dropped response can be retried with the same request UUID. Safety and number checks cannot establish accuracy. The assistant has no tools or order access. CI uses simulated SDK and provider responses.
+[تعرفهٔ Workers AI](https://developers.cloudflare.com/workers-ai/platform/pricing/) را پیش از اتصال دوباره بررسی کنید. مبنای محاسبه ۱۰٬۰۰۰ نورون در روز UTC برای کل حساب است. پروژه‌های دیگر از همین ظرفیت استفاده می‌کنند. هر ربات حداکثر ۵۰۰ فراخوانی و تا ۹٬۰۰۰ نورون برآوردی در روز رزرو می‌کند. این برآورد روی طرح پولی مانع هزینه نمی‌شود.
 
-## Optional Worker adapter
+[کد Gemma](../serverless/gemma.ts) حجم پیام‌ها را پس از تبدیل به JSON به ۲٬۰۴۸ بایت UTF-8 و خروجی را به ۲۰۰ توکن محدود می‌کند. رزرو اولیه بر پایهٔ تعداد بایت‌های ورودی به‌علاوهٔ ۱۲۸ برای قالب گفتگو و سقف کامل خروجی است. نرخ محاسبه به‌ازای یک میلیون توکن ورودی ۹٬۰۹۱ و خروجی ۲۷٬۲۷۳ نورون است. اگر گزارش مصرف برسد، برآورد با آن اصلاح می‌شود. رزرو تماس قطع‌شده باقی می‌ماند. خطاهای ۴۰۱، ۴۰۲ و ۴۰۳ تلاش‌های جدید را تا نیمه‌شب UTC متوقف می‌کنند. پاسخ ۴۲۹ نیز همین اثر را دارد، از جمله هنگام اتمام سهمیه (کد ۳۰۳۶)، دریافت چند خطا یا نامشخص بودن علت. فقط اگر تنها خطای پاسخ ۴۲۹ کد ۳۰۴۰ (محدودیت موقت نرخ درخواست) باشد، وقفه تا ۶۰ ثانیه یا آغاز روز بعد UTC، هرکدام زودتر برسد، ادامه دارد. درخواست ناموفق خودکار تکرار نمی‌شود. هیچ مسیر جایگزین پولی وجود ندارد.
 
-The standalone browser demo always uses educational rules. Only verified Telegram sessions can reach a hosted model. The shipping configuration has no AI binding and no opt-in flag. It works entirely with local educational rules. This also applies to local development, automated tests and the deployment dry run. No hosted model was invoked to test this project.
+از ۴۰ پرسش روزانهٔ هر حساب، حداکثر ۵ تلاش به مدل اختصاص دارد. تلاش ناموفق و پاسخ از کش نیز از این پنج مورد کم می‌شوند. فقط پاسخِ پرسش‌های عمومی ازپیش‌تعریف‌شده با زمینهٔ یکسان تا پنج دقیقه قابل استفادهٔ مجدد است. متن آزاد و خلاصهٔ سبد وارد کش عمومی نمی‌شوند. حذف گفتگو رسیدها را پاک نمی‌کند و حذف حساب سهمیهٔ مشترک ربات را برنمی‌گرداند.
 
-### Model and cost checks
+## مسیر پاسخ
 
-Cloudflare lists [IBM Granite 4.0 H Micro](https://developers.cloudflare.com/workers-ai/models/granite-4.0-h-micro/) as a hosted text-generation model with a context window of 131,000 tokens. The [publisher's model card](https://huggingface.co/ibm-granite/granite-4.0-h-micro) describes its 3B parameters and [Apache 2.0 license](https://www.apache.org/licenses/LICENSE-2.0). The Worker invokes the hosted model by its identifier. The project distributes no model weights.
+- مسیرهای `GET`، `POST` و `DELETE` برای `/api/ai` همان احراز هویت و جداسازی حساب تلگرام را دارند. هر حساب حداکثر ۴۰ پرسش در روز UTC، ۱۰ گفت‌وگو و ۶ جفت پیام در هر گفت‌وگو دارد. شناسهٔ درخواست UUID است. تکرار همان پیام، نماد، رضایت و شناسه در همان گفت‌وگو پاسخ ذخیره‌شده را برمی‌گرداند. استفادهٔ متعارض خطای ۴۰۹ دارد.
+- حذف تاریخچه متن و پاسخ را پاک می‌کند. شناسه و روز رسید برای کنترل سهمیه و تکرار در روز جاری و قبلی می‌مانند و با درخواست بعدی پالایش می‌شوند. تعارض ثبت پاسخ با حذف تاریخچه خودکار دوباره ارسال نمی‌شود. حذف حساب، سند و سوابق حساب را طبق سازوکار اصلی پاک می‌کند. جدول سهمیهٔ خارجی جداست.
+- [دسته‌بندی پرسش](../serverless/ai/question.ts) فقط یک پرسش قبلی را برای ادامهٔ کوتاه در نظر می‌گیرد. منبع خبر، قابلیت ارسال سفارش و پیش‌بینی قطعی وجود ندارد. تفسیر قواعد زبانی محدود است. برای نتیجهٔ روشن نماد را انتخاب کنید یا در سؤال از نمادهای بزرگ مثل BTC و ETH استفاده کنید.
+- سؤال‌های بازار از آخرین معامله یا قیمت ثبت‌شدهٔ فهرست و حداکثر دو سری هفتگی با کندل یک‌ساعته استفاده می‌کنند. زمان معامله با زمان دریافت تفاوت دارد. برچسب وضعیت از سرویس بازار می‌آید. زمان کارت به پایان آخرین کندل محاسبه مربوط است. قدیمی بودن تاریخچه روی کارت اعلام می‌شود. اگر داده نرسد، محدودیت و تعریف آموزشی جای عدد ناموجود را می‌گیرد.
+- پرسش‌های پرتفوی از ارزش‌گذاری مجاز همان حساب استفاده می‌کنند. USD قدیمی وارد پرتفوی USDT نمی‌شود. دادهٔ ناقص باعث حذف درصدهای مرتبط با کل حساب می‌شود. ماندهٔ نقد و سود تحقق‌یافته همچنان قابل گزارش‌اند.
+- قابلیت Deep dive همان یک‌بار بازخرید ۱۵ AUV است. هنگام وجود دو سری قابل‌مقایسه نوسان و همبستگی را اضافه می‌کند. خرید سهمیهٔ مدل با AUV وجود ندارد.
 
-The [Workers AI pricing table](https://developers.cloudflare.com/workers-ai/platform/pricing/) lists 10,000 free Neurons per account per day, resetting at 00:00 UTC. Granite is outside the list of models requiring a billing method. The listed rates are 1,542 Neurons per million input tokens and 10,158 per million output tokens. [Platform limits](https://developers.cloudflare.com/workers-ai/platform/limits/) give a default text-generation limit of 300 requests per minute. Inference during local development can consume real account quota.
+## روش محاسبه
 
-The Worker limits serialized messages to 2,048 UTF-8 bytes and requests at most 220 generated tokens. A conservative planning estimate at 4,096 input tokens including chat formatting plus 220 output tokens is 8.55 Neurons per call, or about 4,275 at 500 calls. This estimate allows headroom for ordinary tokenization and other usage. Only an actual Workers **Free** account with no alternate billing mechanism provides the provider-side hard stop. Daily allocations are shared across projects. Usage, terms and model availability can change.
+[ماژول محاسبات](../shared/analytics.ts) تنها از کندل‌های بسته، مرتب و پیوسته با OHLC مثبت و دامنهٔ سازگار استفاده می‌کند. کندل باز انتهای سری حذف می‌شود. در صورت گسست، تکرار یا کندل نامعتبر، فقط دنبالهٔ معتبر پس از آن به کار می‌رود. سقف پردازش ۳۶۶ کندل انتهایی است. گزارش هر شاخص شامل نماد، نام، طول کندل بر حسب میلی‌ثانیه، مقدار، منبع، زمان پایان آخرین کندل، زمان محاسبه، تعداد مشاهدات، دسترس‌پذیری و محدودیت‌هاست. زمان‌ها از مبدأ یونیکس و بر حسب میلی‌ثانیه‌اند. شاخص بدون دادهٔ کافی مقدار `null` دارد.
 
-### Before enabling inference
+در جدول، C قیمت بسته‌شدن و n طول دوره است. میانگین نمایی با میانگین سادهٔ نخستین n مقدار آغاز می‌شود و در هر گام کسری از فاصله تا نمونهٔ جدید به آن افزوده می‌شود. شاخص‌های بازگشتی به ابتدای نمونه حساس‌اند. اعشار محاسبات توصیفی در JS به صورت ممیز شناور و حداکثر ۱۲ رقم معنادار در گزارش شاخص‌هاست. نمایش عموماً ۲ رقم اعشار برای درصد، ۱ برای RSI، ۳ برای همبستگی و ۷ رقم معنادار برای قیمت مشتق‌شده دارد. قیمت مرجع رشتهٔ اصلی است. این اعداد ورودی تسویه نیستند.
 
-1. Keep rules enabled while checking current account details, billing and model eligibility. Confirm Workers Free, available daily headroom and hard failure at the free cap. Confirm no gateway billing, credits, card prompt or paid overage path. If any check fails or is ambiguous, leave the shipping configuration unchanged.
-2. Check the current pricing, model license, acceptable-use terms and privacy requirements. Confirm with the project owner before changing the Cloudflare deployment. Provisioning a model or entering payment details is unnecessary for the default app.
-3. Only after those checks, an authorized maintainer can add an AI binding named `AI` and a non-secret Worker variable `ENABLE_AI` set to `verified-free`. Both are required. Use no API key or gateway. Do not add either to routine local development or CI.
-4. Monitor the account's Neuron and D1 usage. Remove the opt-in variable to disable new inference without changing the app. A model exception, timeout or quota refusal also disables inference for the remainder of that UTC day in D1.
+| شاخص | حداقل کندل | تعریف و رفتار خاص |
+|---|---:|---|
+| SMA 20، EMA 20 | ۲۰ | میانگین سادهٔ ۲۰ قیمت آخر و میانگین نمایی با ضریب ۲/۲۱ |
+| RSI 14 | ۱۵ | سود و زیان مطلق تغییرات مثبت و منفی با هموارسازی وایلدر ۱/۱۴. صد برابر نسبت میانگین سود به مجموع دو میانگین. بدون تغییر ۵۰، فقط صعود ۱۰۰ و فقط نزول صفر |
+| MACD | ۲۶ | EMA دوازده منهای EMA بیست‌وشش با ضریب ۲/(n+۱) |
+| سیگنال و هیستوگرام | ۳۴ | EMA نه‌دوره‌ای MACD و تفاضل MACD با سیگنال |
+| باندهای بولینگر | ۲۰ | میانگین سادهٔ بیست‌دوره‌ای به‌علاوه و منهای دو انحراف معیار جامعهٔ همان قیمت‌ها |
+| ATR 14 | ۱۵ | بیشینهٔ سقف و بستهٔ قبلی منهای کمینهٔ کف و بستهٔ قبلی، سپس هموارسازی وایلدر ۱/۱۴ |
+| مومنتوم | ۱۱ | تفاضل C فعلی و C ده دوره قبل بر حسب USDT |
+| بازده ۱ و ۲۰ | ۲ یا ۲۱ | صد برابر تغییر نسبی C نسبت به ابتدای پنجره، بدون کارمزد |
+| نوسان | ۲۱ | صد برابر انحراف معیار نمونه‌ای ۲۰ بازده لگاریتمی متوالی با مخرج ۱۹، در هر دوره و بدون سالانه‌سازی |
+| حجم نسبی | ۲۱ | حجم آخرین کندل بر میانگین حجم ۲۰ کندل قبلی. حجم مفقود یا مخرج صفر موجب ناموجود بودن است |
+| روند | ۲۰ | ترتیب سخت C، SMA پنج و SMA بیست جهت را نشان می‌دهد. ثبات کامل flat و سایر حالت‌ها mixed است |
+| حمایت و مقاومت | ۲۰ | کمترین کف و بیشترین سقف در بیست کندل آخر. این مرزها تقریبی‌اند |
+| افت و بیشترین افت | ۲ | درصد فاصله از بیشینهٔ بسته‌شدن تا هر نقطه. مقدار پایانی و کمترین مقدار در کل نمونه گزارش می‌شوند |
+| همبستگی | ۲۱ برای هر دو | ضریب پیرسون روی ۲۰ بازده لگاریتمی هم‌زمان با فاصلهٔ برابر. واریانس صفر یا عدم تطابق زمانی نتیجه را ناموجود می‌کند |
 
-### Controls and privacy
+ثبات قیمت بسته‌شدن، مومنتوم و بازده و نوسان را صفر می‌کند. ATR و سطوح از سقف و کف هم تأثیر می‌گیرند. همبستگی دلالت بر علیت ندارد. نمونهٔ کوتاه یا قطع داده می‌تواند جهت و نوسان برآوردشده را تغییر دهد.
 
-- Each account can submit 40 questions per UTC day. At most 10 can use the optional model. The rest use rules. The global ceiling of 500 model reservations per UTC day spans every user and survives history or account deletion.
-- One conditional SQL insert reserves quota and the D1 trigger increments the shared counter before outbound work. Retries reuse a UUID. A failed call still consumes the reservation. After a partial failure, a pending UUID fails closed. Scrolling through past messages uses no model quota.
-- The server maps the question and at most one previous question to an educational topic. Only server-calculated explanations and simulated market or portfolio figures are sent for the optional model to explain. Raw user text, names, launch data, credentials, chat history and Telegram IDs are excluded. No tools or trading actions are available to the model.
-- The app checks response length and text, screens for links, instructions and predictions, and uses a restricted Markdown renderer without HTML. Rejected replies fall back to rules. These checks cannot prove accuracy. The assistant is educational and cannot authorize orders.
-- The UI labels each answer and shows current availability. AUV unlocks an extra calculated comparison of volatility. It cannot extend the model quota.
-- Chat history keeps the latest ten threads and six exchanges per thread. Deleting chats removes the conversations and answers. A short-lived request receipt preserves the quota and replay guard. Old receipts are reclaimed in bounded batches during later requests. Deleting the account removes all per-account receipts.
+## ریسک پرتفوی
+
+وزن موقعیت برابر ارزش روز تقسیم بر ارزش کل با احتساب نقد است. نسبت مواجهه مجموع همین وزن‌هاست. تمرکز HHI مجموع مربع سهم هر دارایی از بخش سرمایه‌گذاری‌شده است و نقد را کنار می‌گذارد. مقدار یک یعنی تمام بخش سرمایه‌گذاری‌شده در یک نماد است. اگر مخرج صفر یا ارزش‌گذاری ناقص باشد شاخص مربوط نمایش داده نمی‌شود. بازده تحقق‌نیافتهٔ هر موقعیت از اختلاف ارزش و بهای ثبت‌شده نسبت به همان بها به دست می‌آید. سود تحقق‌یافته و کل از دفتر گرفته می‌شوند. نوسان پرتفوی به ۲۱ نقطهٔ پیوستهٔ مثبت از تاریخچهٔ حساب نیاز دارد. واحد آن فاصلهٔ نمونه‌برداری نمودار حساب است. این فاصله با عمر حساب و بازهٔ نمایش تغییر می‌کند.
+
+## سازگاری و آزمون
+
+نسخهٔ مستقل Worker از شبیه‌ساز USD و قواعد آموزشی خودش استفاده می‌کند. اتصال اختیاری آن به [Granite](https://developers.cloudflare.com/workers-ai/models/granite-4.0-h-micro/) در تنظیمات خاموش است. برای فعال‌سازی Gemma در تلگرام به تغییر Worker یا D1 نیازی نیست. پیام‌های قبلی با برچسب اولیهٔ خود باقی می‌مانند.
+
+```sh
+pnpm exec vitest run tests/tg-ai*.test.ts tests/tg-community.test.ts tests/tg-gemma.test.ts
+python3 -B -m unittest discover -s ai-space/tests -v
+```
+
+آزمون‌ها شامل بردار خطی با جواب تحلیلی، هموارسازی وایلدر، وارونگی و ثبات، دادهٔ ناقص، محاسبهٔ مستقل پراکندگی با Python، حریم خصوصی، رزرو هم‌زمان SQLite و پاسخ‌های ساختگی Workers AI و Gradio هستند. آزمون صف واقعی محلی در صورت نصب Gradio اجرا می‌شود.

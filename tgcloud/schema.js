@@ -19,3 +19,24 @@ export const records = table(
     cleanup: index('auvren_cleanup').on(t.slot, t.stamp),
   }),
 )
+
+// Optional inference only. No raw prompt, answer, Telegram identifier or credential.
+// This is independent of the account CAS, so failed inference also consumes budget.
+export const inference = table(
+  'auvren_inference',
+  {
+    account: text('account').notNull(),
+    receipt: text('receipt').notNull(),
+    stamp: integer('stamp').notNull(),
+    cost: integer('cost').notNull(),
+    lease: integer('lease').notNull(),
+    cooldown: integer('cooldown').notNull(),
+  },
+  (t) => ({
+    key: uniqueIndex('auvren_request').on(t.account, t.receipt),
+    budget: index('auvren_budget').on(t.stamp),
+    usage: index('auvren_usage').on(t.account, t.stamp),
+    busy: index('auvren_busy').on(t.lease),
+    breaker: index('auvren_breaker').on(t.cooldown),
+  }),
+)
