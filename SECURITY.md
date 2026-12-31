@@ -2,7 +2,7 @@
 
 ## Trust boundaries
 
-AUVREN is a simulation. It has no external order execution, wallet, payment, exchange, deposit, withdrawal, token minting, transfer or cash-out endpoint. Credits cannot affect simulated cash. Never add real credentials or monetary assets to a test fixture.
+AUVREN uses public Wallex data for virtual USDT practice trades on Telegram. It has no external order execution, payment, deposit, withdrawal, token minting, transfer or cash-out endpoint. Credits cannot affect simulated cash. Never add real credentials or monetary assets to a test fixture.
 
 ## Telegram Serverless
 
@@ -12,9 +12,19 @@ A signed-in user can delete their account and fills together. A minimal replay m
 
 Atomic Telegram cache counters bound per-user login attempts to 25, reads to 180 and other writes to 50 per minute. Cache eviction may reset a counter. Ledger integrity, chat receipts and the educational quota are checked separately in SQLite. Unexpected exceptions return a fixed error. Never log launch data, CLI tokens, private chats, session IDs or database rows. Protect the ignored `.tgcloud/` folder. Rotate compromised CLI credentials through BotFather and review the deployed code and database immediately. The Telegram CLI's remote run command accepts synthetic contexts and accesses the real database, so CLI access is privileged.
 
-[Gemma 4](docs/AI.md) is off by default. A verified session, operator approval of free usage, valid server configuration and explicit per-view consent are required. The provider receives the current question and simulated context. Never include secrets in chat. Screening for sensitive strings cannot catch every disclosure. No profile, launch data or prior messages are added to model inputs. HTML, links, trade instructions and unexpected figures are screened before display. The model has no tools and cannot change positions. Explain the provider and data transfer in the bot's privacy notice before enabling the feature.
+### Market integrity
 
-Telegram KV is accessible to privileged project administrators. Keep the single-account Workers AI token there, separate from chat and history. Do not expose KV listings, request bodies or debug logs. Revoke the Cloudflare token immediately on suspected compromise and run `pnpm ai:off` to remove the configuration.
+Only normalized, reviewed USDT markets reach the native service. Telegram clients supply no request destination, API key, price, fee, execution timestamp or balance. Outbound Wallex requests use fixed public GET routes. Provider failures never trigger a synthetic market. Use a new quote after expiry, a stale observation or excessive drift. Unavailable marks suppress complete portfolio totals. Retain the signed-off [data license](docs/WALLEX-INTEGRATION.md) and avoid logging personal data, orders or raw HTTP bodies.
+
+### Private inference
+
+[Gemma 4](docs/AI.md) is off by default. A verified session, operator confirmation of Workers Free, valid server configuration and user opt-in are required. Only predefined topic and observation categories and an optional language selection can vary in model input. The topic can reveal an interest. No raw questions, prior messages, launch data, names, identifiers, symbols, market figures, portfolio data or credentials enter the prompt. Never enter secrets in chat. Update the bot privacy notice to explain this transfer, including connection metadata, before activation. Model output is filtered and displayed separately from calculated values. Validation cannot prove accuracy. No model has tools or order access.
+
+The SDK may follow redirects. The public Wallex client checks the returned URL when available and sends no secrets. A final URL check cannot prevent an earlier redirect. Gemma uses a fixed Cloudflare REST destination and a scoped Workers AI token in the authorization header. Review transport behavior and administrator access before approval. Keep inference off if credential protection is uncertain. The separate Hugging Face integration requires enforceable pre-send redirect blocking, deadlines and secure secret injection. It stays disabled. Never put Space credentials in KV or any secret in compiled modules, `tgcloud.jsonc`, the account database, browser, CI output or Git.
+
+Telegram KV is readable by privileged administrators. Restrict the Workers AI token to one account and Workers AI Read and Edit. Use only the [private terminal workflow](docs/LAUNCH-FA.md). With authorization, `pnpm ai:status` reads configuration metadata and `pnpm ai:status --verify` also checks token validity. Neither confirms billing or runs inference. Never expose KV listings, request bodies or debug logs. Revoke an exposed token immediately at its issuer and never reuse it. Removing a configuration does not revoke the token. Both `pnpm ai:off` and `pnpm ai:setup` change live bot KV and require explicit separate approval.
+
+Chat deletion erases exchanges and keeps anti-replay receipts. The Gemma budget in KV survives account deletion. The optional Hugging Face inference table retains an opaque account generation, request ID and cost/timing bounds independently of chat and account deletion until bounded cleanup on later reservations. It contains no chat text, launch data or Telegram identifier. See [gateway controls](docs/HYBRID-AI.md).
 
 ## Optional Worker authentication
 

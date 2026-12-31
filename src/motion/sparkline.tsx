@@ -86,6 +86,12 @@ export function Sparkline({ data, color = '#30baff' }: { data: number[]; color?:
     () => geometryOf(curveFor(data.length > 1 ? data : [0, 0]), 150, 52, 1),
     [data],
   )
+  if (data.length < 2)
+    return (
+      <span className="spark no-spark" aria-label="No price history">
+        —
+      </span>
+    )
   return (
     <svg
       viewBox="-4 0 158 56"

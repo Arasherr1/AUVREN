@@ -115,9 +115,17 @@ async function viaWorker(
   return { data: payload.data }
 }
 
-export async function api<T>(path: string, body?: object, method = body ? 'POST' : 'GET'): Promise<T> {
+export async function api<T>(
+  path: string,
+  body?: object,
+  method = body ? 'POST' : 'GET',
+  signal?: AbortSignal,
+): Promise<T> {
   if (!path.startsWith('/api/')) throw Error('Unknown API path')
   const controller = new AbortController()
+  const abort = () => controller.abort()
+  if (signal?.aborted) abort()
+  else signal?.addEventListener('abort', abort, { once: true })
   const timer = setTimeout(() => controller.abort(), path === '/api/ai' ? 25000 : 12000)
   const login = path.startsWith('/api/auth/')
   try {
@@ -147,6 +155,7 @@ export async function api<T>(path: string, body?: object, method = body ? 'POST'
     }
     throw new Error('Connection interrupted. Check your connection and try again.')
   } finally {
+    signal?.removeEventListener('abort', abort)
     clearTimeout(timer)
   }
 }

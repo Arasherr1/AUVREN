@@ -73,6 +73,7 @@ export function store(db: Database, owner: number, row: RecordRow) {
   const version = { ...scope, ':rev': row.revision }
   let pending: LedgerEntry | undefined
   const ledger: Ledger = {
+    account: row.account,
     id: () => uuid(db),
     append(entry) {
       if (pending) throw Error('Only one settlement per operation')
@@ -145,7 +146,7 @@ export function store(db: Database, owner: number, row: RecordRow) {
           ':time': pending.createdAt,
           ':data': payload,
           ':fill': JSON.stringify(pending),
-          ':expires': pending.order.expiresAt,
+          ':expires': pending.era === 'wallex' ? pending.commitBefore : pending.order.expiresAt,
         },
       )
       return result.rowsAffected === 2

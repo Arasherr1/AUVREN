@@ -13,7 +13,8 @@ function gatePromise() {
   return { promise, resolve }
 }
 
-const now = Date.UTC(2026, 11, 31, 23, 59)
+const now = Date.UTC(2026, 11, 31, 12)
+const midnight = Date.UTC(2027, 0, 1)
 const budgetKey = 'auvren:gemma4:budget:' + Math.floor(now / 86_400_000)
 let runtime: ReturnType<typeof createRuntime>
 let model: ReturnType<typeof mockModel>
@@ -33,7 +34,13 @@ async function client(id = 12345678) {
   const sdk = {
     ...runtime,
     kv: model.kv,
-    cache: { ...runtime.cache, ...model.cache },
+    cache: {
+      ...runtime.cache,
+      get: (key: string) =>
+        key.startsWith('au:gemma4:') ? model.cache.get(key) : runtime.cache.get(key),
+      set: (key: string, v: unknown, o: { ttl: number }) =>
+        key.startsWith('au:gemma4:') ? model.cache.set(key, v) : runtime.cache.set(key, v, o),
+    },
     request: model.request,
   }
   const init = { user: { id, first_name: 'PrivateName' }, auth_date: now / 1000 }
@@ -63,11 +70,11 @@ describe('Gemma 4 on Telegram Serverless', () => {
   it('requires verified configuration, an authorized account, consent and a safe question', async () => {
     const { chat, call } = await client()
     model.data.delete(configKey)
-    expect((await chat(question())).mode).toBe('rules')
+    expect((await chat(question())).mode).toBe('calculated')
     model.data.set(configKey, { ...model.config, plan: 'paid' })
-    expect((await chat(question())).mode).toBe('rules')
+    expect((await chat(question())).mode).toBe('calculated')
     model.data.set(configKey, { ...model.config, accountId: '../other' })
-    expect((await chat(question())).mode).toBe('rules')
+    expect((await chat(question())).mode).toBe('calculated')
     model.enable()
     expect(await chat()).toMatchObject({ mode: 'ai', gemmaRemaining: 5 })
     for (const body of [
@@ -77,7 +84,7 @@ describe('Gemma 4 on Telegram Serverless', () => {
       question('My email is test@example.org'),
       question('API key: do not forward'),
     ])
-      expect(latest(await chat(body)).source).toBe('rules')
+      expect(latest(await chat(body)).source).toBe('calculated')
     expect((await call('POST', 'ai', { ...question(), useGemma: 1 })).error?.status).toBe(400)
     expect((await call('POST', 'ai', { ...question(), token: 'override' })).error?.status).toBe(400)
     expect(
@@ -89,7 +96,7 @@ describe('Gemma 4 on Telegram Serverless', () => {
     expect(model.calls).toHaveLength(0)
   })
 
-  it('sends the current question with local facts and retains the calculated unlock only locally', async () => {
+  it('sends only categorical context and keeps questions and the calculated unlock local', async () => {
     const { chat, session, account, call } = await client()
     await call('POST', 'auv/claim', { lessonId: 'volatility', answer: 2 })
     await call('POST', 'auv/redeem', { item: 'deep-dive' })
@@ -98,7 +105,12 @@ describe('Gemma 4 on Telegram Serverless', () => {
     const answer = 'نوسان نشان می‌دهد که قیمت در بازه‌های مختلف چقدر تغییر می‌کند.'
     model.respond = async () => response(answer)
     const result = await chat(body)
-    expect(latest(result)).toMatchObject({ source: 'ai', text: expect.stringContaining(answer) })
+    expect(latest(result)).toMatchObject({
+      source: 'ai',
+      model: 'gemma',
+      inference: 'generated',
+      explanation: answer,
+    })
     expect(latest(result).text).toContain('**Deep dive**')
     expect(result).toMatchObject({ remaining: 38, gemmaRemaining: 4 })
     expect(await chat(body)).toEqual(result)
@@ -118,11 +130,17 @@ describe('Gemma 4 on Telegram Serverless', () => {
     })
     expect(payload.messages).toEqual([
       { role: 'system', content: expect.stringContaining('standard deviation') },
-      { role: 'user', content: body.question },
+      {
+        role: 'user',
+        content: expect.stringMatching(
+          /^Topic volatility\. Historical trend category (rising|falling|flat|mixed|unknown)\.$/,
+        ),
+      },
     ])
     for (const privateData of [
       session,
       account,
+      body.question,
       'PrivateName',
       '12345678',
       'private earlier text',
@@ -149,7 +167,7 @@ describe('Gemma 4 on Telegram Serverless', () => {
     }
     const inFlight = chat(body)
     await entered.promise
-    expect(latest(await chat(body)).source).toBe('rules')
+    expect(latest(await chat(body)).source).toBe('calculated')
     await chat({}, 'DELETE')
     gate.resolve()
     expect((await inFlight).conversations).toHaveLength(0)
@@ -177,13 +195,13 @@ describe('Gemma 4 on Telegram Serverless', () => {
     expect(model.calls).toHaveLength(1)
     await a.chat({}, 'DELETE')
     const sixth = await a.chat(question('Explain RSI'))
-    expect(latest(sixth).source).toBe('rules')
+    expect(latest(sixth).source).toBe('calculated')
     expect(sixth).toMatchObject({ gemmaRemaining: 0, remaining: 34 })
     await b.chat(question('Explain my portfolio allocation.'))
     await b.chat(question('Explain my portfolio allocation.'))
     expect(model.cached.size).toBe(1)
     expect(model.calls).toHaveLength(3)
-    vi.setSystemTime(now + 60_000)
+    vi.setSystemTime(midnight)
     expect(await a.chat()).toMatchObject({ gemmaRemaining: 5, remaining: 40 })
     expect(latest(await a.chat(question('Explain RSI'))).source).toBe('ai')
   })
@@ -196,41 +214,70 @@ describe('Gemma 4 on Telegram Serverless', () => {
       a.chat(question('What is a limit order?')),
       b.chat(question('Why does volatility change?')),
     ])
-    expect(results.map((r) => latest(r).source).sort()).toEqual(['ai', 'rules'])
+    expect(results.map((r) => latest(r).source).sort()).toEqual(['ai', 'calculated'])
     expect(model.calls).toHaveLength(1)
     expect(model.data.get(budgetKey)).toMatchObject({ calls: 500, neurons: 5006 })
-    expect((await a.chat()).mode).toBe('rules')
+    expect((await a.chat()).mode).toBe('calculated')
   })
 
   it('fails closed on a full budget, malformed meter or KV failure', async () => {
     const { chat } = await client()
     for (const value of [{ calls: 1, neurons: 8999, pausedUntil: 0 }, { calls: -1 }, 'bad']) {
       model.data.set(budgetKey, value)
-      expect(latest(await chat(question())).source).toBe('rules')
+      expect(latest(await chat(question())).source).toBe('calculated')
     }
     model.data.delete(budgetKey)
     model.kv.compareAndSwap = async () => {
       throw Error('KV refused')
     }
-    expect(latest(await chat(question())).source).toBe('rules')
+    expect(latest(await chat(question())).source).toBe('calculated')
     model.kv.get = async () => {
       throw Error('unavailable')
     }
-    expect(latest(await chat(question())).source).toBe('rules')
+    expect(latest(await chat(question())).source).toBe('calculated')
     expect(model.calls).toHaveLength(0)
   })
 
   it.each([401, 402, 403, 429])('stops after HTTP %s without paid failover', async (status) => {
     const { chat } = await client()
     model.respond = async () => response('refused', status)
-    expect(await chat(question())).toMatchObject({ mode: 'rules' })
-    expect(latest(await chat(question())).source).toBe('rules')
+    expect(await chat(question())).toMatchObject({ mode: 'calculated' })
+    expect(latest(await chat(question())).source).toBe('calculated')
     expect(model.calls).toHaveLength(1)
-    expect(model.data.get(budgetKey)).toMatchObject({ calls: 1, pausedUntil: now + 60_000 })
+    expect(model.data.get(budgetKey)).toMatchObject({ calls: 1, pausedUntil: midnight })
+  })
+
+  it.each([
+    { codes: [3040], resume: now + 60_000 },
+    { codes: [3036], resume: midnight },
+    { codes: [3040, 3036], resume: midnight },
+    { codes: [9999], resume: midnight },
+  ])('pauses HTTP 429 for $codes until the correct deadline', async ({ codes, resume }) => {
+    const { chat } = await client()
+    model.respond = async () => ({
+      ...response('refused', 429),
+      json: async () => ({ success: false, errors: codes.map((code) => ({ code })) }),
+    })
+    expect(latest(await chat(question())).source).toBe('calculated')
+    expect(model.data.get(budgetKey)).toMatchObject({ calls: 1, pausedUntil: resume })
+    model.respond = async () => response()
+    vi.setSystemTime(resume - 1)
+    expect(latest(await chat(question())).source).toBe('calculated')
+    expect(model.calls).toHaveLength(1)
+    vi.setSystemTime(resume)
+    expect(latest(await chat(question())).source).toBe('ai')
+    expect(model.calls).toHaveLength(2)
   })
 
   it.each([
     'Buy BTC now for guaranteed returns.',
+    'Open a position immediately.',
+    'Place a market order for this asset.',
+    'Prices are going up right now.',
+    'The market continues to climb.',
+    'در این بازار یک موقعیت باز کنید.',
+    'قیمت این دارایی در حال افزایش است.',
+    'قیمت این دارایی بالا می‌رود.',
     'The simulated return in this period was ۸۹۷۶۵ percent.',
     'بیت کوین بخر تا به سود قطعی دست پیدا کنی.',
     'Follow this link https://example.com/lesson',
@@ -239,10 +286,15 @@ describe('Gemma 4 on Telegram Serverless', () => {
     const { chat } = await client()
     model.respond = async () => response(text)
     const result = await chat(question())
-    expect(latest(result).source).toBe('rules')
+    expect(latest(result).source).toBe('calculated')
     expect(model.cached.size).toBe(0)
   })
 
+  it('rejects simultaneous external provider consents', async () => {
+    const { call } = await client()
+    expect((await call('POST', 'ai', { ...question(), explain: true })).error?.status).toBe(400)
+    expect(model.calls).toHaveLength(0)
+  })
   it('keeps the original answer on transport, JSON, truncation and latency failures', async () => {
     const { chat } = await client()
     for (const reply of [
@@ -259,7 +311,7 @@ describe('Gemma 4 on Telegram Serverless', () => {
       model.respond = reply
       const result = await chat(question())
       expect(latest(result)).toMatchObject({
-        source: 'rules',
+        source: 'calculated',
         text: expect.stringContaining('standard deviation'),
       })
     }

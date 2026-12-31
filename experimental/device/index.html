@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; object-src 'none'; base-uri 'none'; worker-src 'self'"
+    />
+    <title>AUVREN · Local model experiment</title>
+  </head>
+  <body>
+    <main>
+      <h1>On-device AI experiment</h1>
+      <p>
+        SmolLM2 135M · Q4F16 · WebGPU. For testing educational language only. Explanations may be
+        inaccurate.
+      </p>
+      <p>
+        Up to 150 MB including the local runtime. Hugging Face and its file hosts will see your download
+        request and IP address. Your topic stays on this device. Model files will be cached here.
+      </p>
+      <label
+        >Topic
+        <select id="topic">
+          <option value="diversification">Diversification</option>
+          <option value="volatility">Volatility</option>
+          <option value="drawdown">Drawdown</option>
+        </select>
+      </label>
+      <p id="definition"></p>
+      <p>
+        <label
+          ><input type="checkbox" id="opt-in" /> I agree to download, cache and run this model.</label
+        >
+      </p>
+      <button id="run" disabled>Explain on device</button>
+      <button id="cancel">Cancel</button>
+      <button id="remove">Remove model files</button>
+      <p role="status" id="status">Inactive</p>
+      <progress id="progress" hidden max="100"></progress>
+      <p id="answer"></p>
+    </main>
+    <script type="module" src="./demo.mjs"></script>
+  </body>
+</html>

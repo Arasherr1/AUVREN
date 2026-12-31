@@ -1,4 +1,5 @@
-// API amounts are display values in simulated USD, whole asset units and percent.
+import type { History, MarketSnapshot } from './market'
+// Display amounts use the declared quote currency. The local simulator retains USD.
 // Order inputs are decimal strings. The server handles all precision and fills.
 export const marketRanges = ['1H', '4H', '1D', '1W', '1M', '1Y'] as const
 export const portfolioRanges = ['1D', '1W', '1M', '1Y', 'ALL'] as const
@@ -18,6 +19,7 @@ export const durationMs: Record<MarketRange, number> = {
 }
 
 export interface Asset {
+  snapshot?: MarketSnapshot
   symbol: string
   name: string
   category: 'Crypto' | 'Stocks' | 'Commodities'
@@ -27,15 +29,24 @@ export interface Asset {
   favorite: boolean
 }
 export interface Markets {
+  provider?: 'wallex'
+  favorites?: string[]
   assets: Asset[]
   asOf: number
 }
 export interface MarketDetail {
+  history?: History
   asset: Asset
   points: number[]
   asOf: number
 }
 export interface Holding {
+  markStatus?: 'live' | 'stale' | 'delayed'
+  priceTimestamp?: number | null
+  fetchedAt?: number
+  instrumentId?: string
+  quantityExact?: string
+  priceExact?: string
   symbol: string
   quantity: number
   price: number
@@ -44,7 +55,30 @@ export interface Holding {
   pnl: number
   pnlPercent: number
 }
+export interface UnpricedHolding {
+  symbol: string
+  quantity: number
+  quantityExact: string
+  cost: number
+}
+
+export interface LegacyAccount {
+  currency: 'USD'
+  cash: number
+  realized: number
+  holdings: UnpricedHolding[]
+  favorites: string[]
+}
+
 export interface Portfolio {
+  currency?: 'USDT' | 'USD'
+  valuation?: 'complete' | 'partial'
+  missing?: string[]
+  unpriced?: UnpricedHolding[]
+  legacy?: LegacyAccount
+  // Native charts must keep the nulls. Each marks an unverified interval.
+  history?: (number | null)[]
+  historyPartial?: boolean
   since: number
   cash: number
   value: number
@@ -61,6 +95,14 @@ export type OrderInput = {
   side: Side
 } & ({ amount: string } | { quantity: string })
 export interface Quote {
+  currency?: 'USD' | 'USDT'
+  provider?: 'wallex' | 'simulation'
+  instrumentId?: string
+  priceExact?: string
+  quantityExact?: string
+  priceTimestamp?: number
+  fetchedAt?: number
+  quotedAt?: number
   id: string
   symbol: string
   side: Side

@@ -30,3 +30,46 @@ The [Telegram Web App SDK](https://core.telegram.org/bots/webapps#initializing-m
 The [Telegram Serverless CLI](https://www.npmjs.com/package/@tgcloud/cli) 0.3.0 and esbuild 0.28.2 are MIT-licensed development tools. The serverless runtime supplies the sdk and sdk/db imports.
 
 The current AUVREN Prism header mark and mint AUV currency symbol come from the project repository. The additional AUV sizes preserve the symbol. No permission to redistribute those assets is implied by the open-source licenses above. The supplied design reference images are excluded.
+
+### @web3icons/core 4.1.1
+
+42 curated local SVGs extracted from the npm package's branded exports.
+See [source filenames and digests](docs/asset-licenses.json). Removed CSS class.
+[Upstream licence](https://github.com/0xa3k5/web3icons/blob/main/LICENCE).
+Project marks identify their respective assets. The library license does not
+grant endorsement or rights to rebrand third-party trademarks.
+
+MIT License
+
+Copyright (c) 2024 0xa3k5
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+## Optional inference software
+
+Dependency metadata for the separate Python environment is pinned in
+[requirements.txt](ai-space/requirements.txt). Gradio 6.34.0, spaces 0.53.0
+and Transformers 5.27.1 declare Apache-2.0. PyTorch 2.13.0 declares
+Apache-2.0 AND Apache-2.0 WITH LLVM-exception AND BSD-2-Clause AND BSD-3-Clause
+AND BSL-1.0 AND MIT. Retain transitive distribution notices with any later images.
+Qwen3-4B and Qwen2.5-7B-Instruct are Apache-2.0 candidates. See the
+[Space setup](docs/HUGGING-FACE-SETUP.md) for model cards and compatibility.
+
+The isolated [device lab](docs/ON-DEVICE.md) references Apache-2.0
+SmolLM2-135M-Instruct and Transformers.js and MIT ONNX Runtime Web.
+No model weights, Python packages or WebGPU runtime assets ship in the Telegram build.

@@ -1,0 +1,176 @@
+{
+  "package": "@web3icons/core@4.1.1",
+  "upstream": "https://github.com/0xa3k5/web3icons",
+  "license": "MIT",
+  "notice": "https://github.com/0xa3k5/web3icons/blob/main/LICENCE",
+  "sources": {
+    "BTC": {
+      "file": "dist/svgs/tokens/branded/BTC.svg.js",
+      "sha256": "1e129e8e6c6ec8658fab9ce8fb5a825e4b5dcb7689d5b511aedb89d6065690de"
+    },
+    "ETH": {
+      "file": "dist/svgs/tokens/branded/ETH.svg.js",
+      "sha256": "766de4c2d87d46b26ae4f83ea3a114e9a1c2c5389efb36441376c37a1c18f7e7"
+    },
+    "SOL": {
+      "file": "dist/svgs/tokens/branded/SOL.svg.js",
+      "sha256": "764a60d3c0c36e886c723d1912945bae9615ae4a2b8549c98d3359f0d50df605"
+    },
+    "ZEC": {
+      "file": "dist/svgs/tokens/branded/ZEC.svg.js",
+      "sha256": "8657a3d15429a69bc9126a2053db8c50bd29848a4aac31d7a37da0de017a771a"
+    },
+    "DASH": {
+      "file": "dist/svgs/tokens/branded/DASH.svg.js",
+      "sha256": "97bba28071ec5a25452e8c879c076ba3f13851755569bc4d55ba0d2c0eeb660e"
+    },
+    "XAUT": {
+      "file": "dist/svgs/tokens/branded/XAUT.svg.js",
+      "sha256": "ffd785cc9f83551767f08d51469b0c4612c6cfa817a35601f459b40a98edb055"
+    },
+    "XRP": {
+      "file": "dist/svgs/tokens/branded/XRP.svg.js",
+      "sha256": "f691365ae672cc0b58c35e5092a4e9ad178241573f4bbb8ea5aec160d863f186"
+    },
+    "BNB": {
+      "file": "dist/svgs/tokens/branded/BNB.svg.js",
+      "sha256": "4006b31813adccab99186eb402916406048dd598f667119de807fe04418c963e"
+    },
+    "PEPE": {
+      "file": "dist/svgs/tokens/branded/PEPE.svg.js",
+      "sha256": "f96b65761d848e9b74e4b85e5fe7313e605f5eb6d938148f8b243e144ab44066"
+    },
+    "TRX": {
+      "file": "dist/svgs/tokens/branded/TRX.svg.js",
+      "sha256": "78e0ebe4bd78ed4e726826ac94616f53878c8792f9651d1a9eb19289d7770822"
+    },
+    "ENJ": {
+      "file": "dist/svgs/tokens/branded/ENJ.svg.js",
+      "sha256": "02b733fb63cad6398afcdb273d34f21270be2c2ce9fb60ed67f435eefb1a9f28"
+    },
+    "ARB": {
+      "file": "dist/svgs/tokens/branded/ARB.svg.js",
+      "sha256": "7cfc2fb107893fe884afabeef51b99ae9b6ddb726d5d76bbe0c1e0e752dc7728"
+    },
+    "USDC": {
+      "file": "dist/svgs/tokens/branded/USDC.svg.js",
+      "sha256": "f8112ced5b13253ecf9b55397a3dfc9b2dfe3619f093b70d84879f7c75b9e5ea"
+    },
+    "DOGE": {
+      "file": "dist/svgs/tokens/branded/DOGE.svg.js",
+      "sha256": "cc7c1c52bdf4e2813611199a5add14b648853451721c2bd19cbf6d6af6c9b1fe"
+    },
+    "PAXG": {
+      "file": "dist/svgs/tokens/branded/PAXG.svg.js",
+      "sha256": "9b5aeab5350bc3ae3696eaea909228a578f59b61dbb705715a9c207dcdead17f"
+    },
+    "ADA": {
+      "file": "dist/svgs/tokens/branded/ADA.svg.js",
+      "sha256": "3eb9b0cd413993e463f9df8a620b4bf7c4e4d3b50a629a5f033707f2350d854d"
+    },
+    "NEAR": {
+      "file": "dist/svgs/tokens/branded/NEAR.svg.js",
+      "sha256": "efc3fdba2c3251eb32dcd34a270b86177966bdee924bd16d5999cbcb79c81e56"
+    },
+    "LTC": {
+      "file": "dist/svgs/tokens/branded/LTC.svg.js",
+      "sha256": "825e37f8891e07338007dca440ec7d2a970bccdace79bdb1a51a532bc558cf01"
+    },
+    "SHIB": {
+      "file": "dist/svgs/tokens/branded/SHIB.svg.js",
+      "sha256": "9cb4627c83fe20521fa195e677bbb67d7106ca9ef83906d049f237887534f4b1"
+    },
+    "LINK": {
+      "file": "dist/svgs/tokens/branded/LINK.svg.js",
+      "sha256": "951ba3d4adfdb2aa8e7267b1130e9b1f88ee2372eb61f172bb57cd4fe8d77414"
+    },
+    "BCH": {
+      "file": "dist/svgs/tokens/branded/BCH.svg.js",
+      "sha256": "7fd15d9829194da0a1758dae515e92c1c1c8b32e5df8a0d124554976d22e245f"
+    },
+    "CAKE": {
+      "file": "dist/svgs/tokens/branded/CAKE.svg.js",
+      "sha256": "8a8c855173a79f90c842e9dac6b396b839154cc1f727c30f78566b959d70e3c7"
+    },
+    "DOT": {
+      "file": "dist/svgs/tokens/branded/DOT.svg.js",
+      "sha256": "46a1b64016b1d90dd2d5382a46a554256f851d1fadd689cc4bd612398d15978d"
+    },
+    "AAVE": {
+      "file": "dist/svgs/tokens/branded/AAVE.svg.js",
+      "sha256": "39f5c4b6d92a78e70a7f12c729916853dc19cfa0c5e5275fc27a3f3738d55c30"
+    },
+    "KAS": {
+      "file": "dist/svgs/tokens/branded/KAS.svg.js",
+      "sha256": "c645c62a53d234bd664990816233eb583c0b54574c34da9052df83555866874c"
+    },
+    "UNI": {
+      "file": "dist/svgs/tokens/branded/UNI.svg.js",
+      "sha256": "d5b28931baa6b19610cf54b6d2e9506505887b8ab301055985ced74ff1b58d6a"
+    },
+    "SAND": {
+      "file": "dist/svgs/tokens/branded/SAND.svg.js",
+      "sha256": "6e7d0fd5a41b72583b05f812fd25284f8b4b5afefdac6745771a00409c81aa6f"
+    },
+    "CHZ": {
+      "file": "dist/svgs/tokens/branded/CHZ.svg.js",
+      "sha256": "ded1a264159b87f070674465e5126f5b3f31fa7dda8110d913c1d262f3fac3ef"
+    },
+    "ALGO": {
+      "file": "dist/svgs/tokens/branded/ALGO.svg.js",
+      "sha256": "c27408967d5d945b8027a2eb4ddf150c21d3c1830436c79ea5ff3280f6eb9806"
+    },
+    "AVAX": {
+      "file": "dist/svgs/tokens/branded/AVAX.svg.js",
+      "sha256": "5368c559dfdf66f50191e42ec7f70a5a4b7ec45d961c458e4127091005b208e4"
+    },
+    "ATOM": {
+      "file": "dist/svgs/tokens/branded/ATOM.svg.js",
+      "sha256": "0ee1328939477a0970325415a8a9b1abe2484e24f1292704412589cd848c22a5"
+    },
+    "1INCH": {
+      "file": "dist/svgs/tokens/branded/1INCH.svg.js",
+      "sha256": "9f84974b27ab339910c29583882c8ca732b55c34a8e71c24bea4f2d8b7a9a7fa"
+    },
+    "FET": {
+      "file": "dist/svgs/tokens/branded/FET.svg.js",
+      "sha256": "88f772558e0aee454480bf100053eabd4cb275d690ced9b40bce2f9920c4130b"
+    },
+    "SUI": {
+      "file": "dist/svgs/tokens/branded/SUI.svg.js",
+      "sha256": "cd8754cab64a7469b1c0bbcbc136ea53882362e7f29ce39bda6c0c2c9801c90e"
+    },
+    "HBAR": {
+      "file": "dist/svgs/tokens/branded/HBAR.svg.js",
+      "sha256": "510811d0e504de784a254711394e970bf2f4d6abfd24ec3851185eb07b3eb045"
+    },
+    "FIL": {
+      "file": "dist/svgs/tokens/branded/FIL.svg.js",
+      "sha256": "fcd5b5bde32dde0959318a473680c1a76d5ada3d3a0feeb96b709a265c980f2d"
+    },
+    "SEI": {
+      "file": "dist/svgs/tokens/branded/SEI.svg.js",
+      "sha256": "1ed1dcfab26ad3b45960270bbbdb29c4ec4953902a55f09c9c268d389ddfe563"
+    },
+    "CRV": {
+      "file": "dist/svgs/tokens/branded/CRV.svg.js",
+      "sha256": "f4ac7cbd7be7a13bcae3619f3a4df37e79d0f5f7520d0786e03220c42ce93716"
+    },
+    "ICP": {
+      "file": "dist/svgs/tokens/branded/ICP.svg.js",
+      "sha256": "726c4ce92174e8dbe6d1a6dc9090fd33fe16de1032fd4e95e91b8637cb8adf06"
+    },
+    "GRT": {
+      "file": "dist/svgs/tokens/branded/GRT.svg.js",
+      "sha256": "f6419b00834e03b39ce63c73617b3424615d3289505ae489c812cd19c2a2f629"
+    },
+    "TON": {
+      "file": "dist/svgs/networks/branded/ton.svg.js",
+      "sha256": "30055324a91713d08aa1e0ca87b964492ace76146a4bdc0f9ccd9c11db61f4cb"
+    },
+    "USDT": {
+      "file": "dist/svgs/tokens/branded/USDT.svg.js",
+      "sha256": "e2af0866c8dc7007b874c306fc0b16dc0788a19366892d80d4f9860e6fe559b8"
+    }
+  }
+}

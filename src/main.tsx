@@ -15,7 +15,7 @@ import {
   feedback,
   nativeTelegram,
 } from './telegram'
-import { Brand, Glyph, State } from './ui'
+import { Brand, Glyph, State, Header } from './ui'
 import Toast from './motion/toast'
 import SegmentedControl from './motion/segmented-control'
 import { Home, MarketList } from './Markets'
@@ -55,11 +55,14 @@ class Boundary extends Component<{ children: ReactNode }, { error: boolean }> {
 function Workspace({ initial, signedOut }: { initial: Account; signedOut: () => void }) {
   const [me, setMe] = useState(initial)
   const [history, setHistory] = useState<Page[]>(['home'])
-  const [symbol, setSymbol] = useState('TON')
+  const [symbol, setSymbol] = useState(nativeTelegram ? 'BTC' : 'TON')
   const [message, setMessage] = useState('')
   const [online, setOnline] = useState(navigator.onLine)
-  const { data, error, reload } = useData<Markets>('/api/markets')
   const page = history[history.length - 1]
+  const { data, error, reload } = useData<Markets>(
+    '/api/markets',
+    ['home', 'markets', 'trade', 'ai'].includes(page) ? (nativeTelegram ? 15000 : 65000) : 0,
+  )
   const View = pages[page]
   const back = useCallback(() => setHistory((prev) => (prev.length > 1 ? prev.slice(0, -1) : prev)), [])
   function go(next: Page, asset?: string) {
@@ -102,17 +105,6 @@ function Workspace({ initial, signedOut }: { initial: Account; signedOut: () => 
     document.querySelector('main')?.focus({ preventScroll: true })
     return connectBack(page !== 'home', back)
   }, [page, back])
-  useEffect(() => {
-    const resume = () => {
-      if (navigator.onLine && !document.hidden && data && Date.now() - data.asOf > 60000) reload()
-    }
-    document.addEventListener('visibilitychange', resume)
-    const t = setInterval(resume, 65000)
-    return () => {
-      clearInterval(t)
-      document.removeEventListener('visibilitychange', resume)
-    }
-  }, [data, reload])
   async function logout() {
     await api('/api/logout', {})
     signedOut()
@@ -130,6 +122,8 @@ function Workspace({ initial, signedOut }: { initial: Account; signedOut: () => 
         symbol,
         setSymbol,
         assets: data?.assets ?? [],
+        unavailableFavorites:
+          data?.favorites?.filter((s) => !data.assets.some((a) => a.symbol === s)) ?? [],
         refresh,
         logout,
         signedOut,
@@ -151,12 +145,20 @@ function Workspace({ initial, signedOut }: { initial: Account; signedOut: () => 
         )}
         <Boundary>
           <Suspense fallback={<State />}>
-            {data?.assets.length ? (
+            {data?.assets.length || !['home', 'markets'].includes(page) ? (
               <View />
             ) : (
               <>
-                <Brand />
-                <State error={error} empty={data ? 'No markets available.' : undefined} retry={reload} />
+                <Header mode="center" title="Explore markets" />
+                <State
+                  error={
+                    error ||
+                    (data
+                      ? 'Market prices unavailable. Your account and history are still accessible.'
+                      : '')
+                  }
+                  retry={reload}
+                />
               </>
             )}
           </Suspense>

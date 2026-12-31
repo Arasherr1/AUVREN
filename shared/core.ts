@@ -57,9 +57,26 @@ export interface Hub {
   deepDiveCost: number
 }
 
+export type InferenceState =
+  'disabled' | 'timeout' | 'quota' | 'busy' | 'unavailable' | 'generated' | 'rejected'
+
+export interface Insight {
+  symbol: string
+  provider: 'wallex' | 'ledger'
+  dataTimestamp: number | null
+  calculatedAt: number
+  timeframe: string
+  metrics: { label: string; value: string }[]
+  limitations: string[]
+}
+
 export interface ChatMessage {
+  insight?: Insight
+  model?: 'gemma' | 'huggingface'
+  explanation?: string
+  inference?: InferenceState
   role: 'user' | 'assistant'
-  source: 'user' | 'rules' | 'ai'
+  source: 'user' | 'rules' | 'ai' | 'calculated'
   text: string
   createdAt: number
 }
@@ -71,8 +88,9 @@ export interface Conversation {
 }
 export interface Intelligence {
   conversations: Conversation[]
-  mode: 'rules' | 'ai'
+  mode: 'rules' | 'ai' | 'calculated'
   gemmaRemaining?: number
+  externalAvailable?: boolean
   remaining: number
   dailyLimit: number
   deepDive: boolean

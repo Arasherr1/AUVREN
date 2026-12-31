@@ -1,91 +1,53 @@
-# Paper-trading engine
+# دفتر معاملات تمرینی AUVREN
 
-All instruments use simulated prices quoted in practice USD. The
-simulation runs continuously, even outside stock exchange hours. It has no
-broker, external price feed, order book, slippage, leverage or short selling.
-AUV has no trading pair and cannot fund orders. Trading results never grant AUV.
+## دامنهٔ عملیاتی
 
-The Telegram and Worker targets share [price, fee and valuation rules](../worker/trading.ts). The Telegram target passes the same logical routes to the SDK, using [native settlement](../serverless/engine.ts) and [SQLite storage](../serverless/store.ts). See [architecture](../ARCHITECTURE.md) for its concurrency and session controls. The HTTP and D1 specifics below apply to the optional Worker target.
+مسیر اصلی در [Telegram Serverless](../serverless/finance/live.ts) از قیمت مرجع بازارهای نقدی USDT والکس استفاده می‌کند. کاربر در برنامه فقط اعتبار مجازی دارد. خرید، فروش، کارمزد و سود و زیان همگی تمرینی‌اند. هیچ سفارش یا مشخصات کاربری به صرافی فرستاده نمی‌شود. نقدشوندگی، لغزش، صف سفارش، اهرم و فروش استقراضی شبیه‌سازی نمی‌شوند. هیچ مسیر واریز، برداشت و تبدیل یا ارتباط بین سود معاملات و صدور AUV وجود ندارد.
 
-## HTTP surface
+پیش از انتشار، مجوز نمایش و نگهداری داده و دسترسی واقعی از محیط ربات باید جداگانه تأیید شود. [سیاست انتقال حساب‌های قدیمی](MARKET-MIGRATION.md) به تأیید مالک نیاز دارد.
 
-Use the authenticated session, expected account ID header and same-origin JSON request conventions in the
-application. Mutations require `X-Auvren: 1`. The success envelope contains
-`data`. Errors contain `error.code` and `error.message`. See
-[`shared/engine.ts`](../shared/engine.ts) for the response types.
+## قرارداد
 
-| Method and path          | Request                                                                                                | Result                                                                       |
-| ------------------------ | ------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
-| GET /api/markets         | No parameters                                                                                          | All 13 simulated assets, daily movement, sparklines and the user's favorites |
-| GET /api/markets/TON     | Optional `range` from 1H, 4H, 1D, 1W, 1M, 1Y                                                           | Asset details and 121 equally spaced prices                                  |
-| POST /api/watchlist      | `{"symbol":"TON","favorite":true}`                                                                     | Set membership explicitly. Repeating a request is safe                       |
-| GET /api/portfolio       | Optional `range` from 1D, 1W, 1M, 1Y, ALL                                                              | Equity, available cash, positions, P&L and 48 marked equity samples          |
-| POST /api/orders/preview | `{"symbol":"TON","side":"buy","amount":"100.00"}` or `{"symbol":"TON","side":"sell","quantity":"2.5"}` | User-bound quote valid for 60 seconds                                        |
-| POST /api/orders         | `{"quoteId":"<id from preview>"}`                                                                      | Confirm a market fill or return its existing receipt                         |
-| GET /api/orders          | Optional `before` set to the previous response's `next`                                                | Up to 30 recent fills in descending order, with a cursor or null             |
+[نوع‌های مشترک](../shared/engine.ts) و [مسیرها](../serverless/dispatch.ts) از هویت و نشست معتبر تلگرام استفاده می‌کنند. همهٔ زمان‌ها به میلی‌ثانیه از مبدأ یونیکس هستند. فیلد اضافی و پارامتر تکراری پذیرفته نمی‌شود.
 
-Times on this API use Unix milliseconds. Dates default to the trailing day,
-months are 30 days and years are 365 days. Changes are percentages
-relative to prices 24 hours earlier. Portfolio ranges select the chart window.
-The displayed P&L totals cover the lifetime of the account.
+| درخواست | ورودی و خروجی |
+| --- | --- |
+| `POST /api/watchlist` | نماد پایه و مقدار بولی `favorite`. افزودن فقط از فهرست بازار، حذف حتی هنگام قطع منبع. حداکثر ۶۴ نماد |
+| `GET /api/portfolio` | بازهٔ اختیاری `range` از میان `1D`، `1W`، `1M`، `1Y` یا `ALL`. پیش‌فرض یک روز و محاسبهٔ سود از زمان افتتاح حساب است |
+| `POST /api/orders/preview` | نمونهٔ ورودی `{"symbol":"BTC","side":"buy","amount":"100.00"}`. برای فروش `sell` و برای سفارش تعدادی به‌جای مبلغ، رشتهٔ `quantity` بدهید |
+| `POST /api/orders` | فقط `quoteId` حاصل از پیش‌نمایش. پاسخ، رسید اجرای همان سفارش یا نسخهٔ قبلی آن است |
+| `GET /api/orders` | حداکثر ۳۰ رسید از جدید به قدیم. برای صفحهٔ بعد `next` را به‌عنوان `before` بفرستید. مقدار تهی یعنی پایان تاریخچه |
 
-## Accounting
+## قیمت، مهلت و اجرای اتمی
 
-- A new portfolio receives one opening ledger entry for $10,000 of simulated
-  cash. Cash, fees, cost basis and P&L use integer cents. Prices use four decimal
-  places and quantities use eight. Intermediate products use BigInt. Only
-  display values are converted to ordinary decimal numbers for JSON.
-- Submit exactly one decimal string for an amount or a quantity. USD amounts
-  are gross order values. The engine rounds computed quantities down to whole
-  atoms. For a quantity input the engine rounds proceeds to the nearest cent,
-  with ties rounded up. The fee is 0.1% of gross value rounded up to cents.
-  Buy totals include the fee. Sell totals show the proceeds after the fee.
-- Orders range from $1 to $1,000,000 subject to available cash or inventory.
-  A partial sale must leave at least $1. A full liquidation can be below $1.
-  A dollar sale matching the full marked value closes the position. A full
-  sale by exact quantity is unaffected by price movement before preview.
-- Buy fees increase cost basis. Sales release weighted average cost,
-  proportionally rounded to cents. Full sales release all remaining cost.
-  Realized P&L equals net proceeds less released cost. Unrealized P&L equals
-  marked value less remaining cost. The sum reconciles to equity minus the
-  opening grant. Positions have no effect on the separate AUV ledger.
+[سیاست سفارش](../serverless/finance/orders.ts) قیمت، موجودی، واحد حساب و کارمزد را در سرور تعیین می‌کند. فهرست بازار ساعت آخرین معامله را ثابت نمی‌کند. پیش‌نمایش و تأیید هر دو به معاملهٔ زمان‌دار والکس، بازار فعال با شناسه و جفت‌ارز یکسان، وضعیت `live` و قیمت مثبت نیاز دارند. سن معامله باید کمتر از ۳۰ ثانیه و سن دریافت کمتر از ۱۵ ثانیه باشد. اختلاف ساعت مثبت تا ۵ ثانیه پذیرفته می‌شود. دادهٔ ناقص، زمان نامعتبر، قطع منبع یا قیمت کهنه به خطای `PRICE_UNAVAILABLE` می‌انجامد.
 
-## Consistency and query bounds
+- اعتبار پیش‌نمایش از ۶۰ ثانیهٔ شبیه‌ساز به ۱۵ ثانیه کاهش یافته تا فرصت استفاده از قیمت منسوخ کمتر باشد. این اعداد سیاست داخلی محصول هستند. حداکثر ۱۶ پیش‌نمایش فعال مجاز است و هیچ‌کدام وجهی رزرو نمی‌کنند.
+- در تأیید، قیمت مرجع جدید نمی‌تواند زمان قدیمی‌تری داشته باشد. اختلاف مطلق بیش از ۰٫۲۵ درصد قیمت اولیه یا ناسازگاری نماد و دقت تعداد، سفارش را با خطای `PRICE_CHANGED` متوقف می‌کند. کاربر باید سفارش جدید را بررسی کند. در بازهٔ مجاز همان قیمت، مبلغ و کارمزد تأییدشده ثبت می‌شوند.
+- دفتر برای هر خرید یا فروش، شناسهٔ حساب و بازار، شرایط اولیه، زمان دریافت و زمان معامله، زمان صدور و انقضا، شواهد قیمت هنگام تأیید، نقدینگی، سود تحقق‌یافته، بهای آزادشده و تعداد دارایی‌های باقی‌مانده را ثبت می‌کند. شناسهٔ پیش‌نمایش کلید جلوگیری از اجرای دوباره است. دریافت رسید موجود پس از انقضا و حتی هنگام قطع والکس امکان‌پذیر است.
+- [ذخیره‌سازی](../serverless/store.ts) نسخهٔ حساب و رسید را با یک دستور مشروط SQLite ثبت می‌کند. شرط مالک، نسل حساب، نسخه و یکتایی شناسه کنار مهلت اعتبار درخواست و شواهدِ تأیید بررسی می‌شود. تعارض موجب بازخوانی موجودی و کنترل دوباره می‌شود. خطای درج کل دستور را برمی‌گرداند. پس از قطع ارتباط، نخست با همان شناسه دوباره درخواست کنید یا تاریخچه را ببینید.
 
-The session supplies the user ID. Clients cannot set a price, balance or fee.
-The quote ID doubles as the execution idempotency key. A preview reserves
-neither funds nor units. On confirmation the Worker inserts from a matching
-unexpired quote only if D1 still has enough cash or units. Sales compare the
-exact quantity and basis used to compute released cost. A stale sale may
-require a fresh review.
+## حسابداری
 
-Each accepted market order has exactly one fill. One D1 trigger applies it
-to cash and holdings, appends a ledger snapshot, respects the notification
-preference and consumes the quote. An error rolls back all changes. Replaying
-a filled quote returns its receipt, including after quote expiry. Another
-user cannot retrieve that receipt or consume the quote. After an uncertain
-network response, retry the same quote ID or inspect history before opening
-another preview. Each preview removes at most eight expired quotes.
+[محاسبات](../shared/precision.ts) قیمت و تعداد را تا ۱۸ رقم اعشار و در محدودهٔ کمتر از ۱۰ به توان ۱۸ واحد می‌پذیرند. دقت مشخص‌شدهٔ بازار نیز رعایت می‌شود. رشته‌های `quantityExact` و `priceExact` برای نمایش دقیق‌اند. محاسبات با BigInt انجام می‌شوند. تعداد به‌صورت رشتهٔ شمارندهٔ واحدهای خرد و نقدینگی، کارمزد و بهای تمام‌شده به‌صورت عدد صحیح با مقیاس یک‌صدم USDT ذخیره می‌شوند. تسویه خارج از محدودهٔ عدد صحیح امن مجاز نیست.
 
-Chart history uses 47 indexed lookups for the latest ledger snapshot at or
-before each sample and one valuation of current holdings in the same D1 read
-batch. The chart starts no earlier than portfolio creation. Standalone idle
-accounts have a flat line. A chart can omit short-lived moves between samples.
-Order history retains the individual fills until account deletion.
+- مبلغ ناخالص هر سفارش از ۱ تا ۱٬۰۰۰٬۰۰۰ USDT تمرینی است. سفارش مبلغی تعداد را به پایین و مطابق گام مجاز گرد می‌کند. ارزش تعداد واقعی تا نزدیک‌ترین صدم و در تساوی رو به بالا گرد می‌شود. کارمزد تمرینی ۰٫۱ درصد است و به صدم بالاتر گرد می‌شود. در فروش جزئی دست‌کم یک USDT باید باقی بماند. فروش کل موجودی به تعداد دقیق زیر این حد مجاز است، به شرط آنکه مبلغ ناخالص گرد شده مثبت باشد.
+- کارمزد خرید به بهای تمام‌شده اضافه می‌شود. فروش به نسبت تعداد فروخته‌شده از میانگین موزون بها آزاد می‌کند. سهم بها به نزدیک‌ترین صدم و در تساوی رو به بالا گرد می‌شود. فروش کامل همهٔ بهای باقی‌مانده را آزاد می‌کند. حداکثر تعداد موقعیت باز ۳۲ است.
+- سود تحقق‌یافته برابر عایدی خالص فروش منهای بهای آزادشده است. سود تحقق‌نیافته برابر ارزش روز منهای بهای باقی‌مانده است. در ارزش‌گذاری کامل، جمع این دو برابر ارزش حساب منهای تخصیص آغازین است. در صورت ناقص بودن ارزش‌گذاری، جمع‌های گزارش‌شده فقط شامل مقادیر قابل محاسبه‌اند.
 
-The market simulator combines bounded deterministic price movements on
-multiple time scales. The same symbol and time produce the same price in the
-chart, the market list and the pricing engine. Preserve existing seeds and
-reference levels, or version the simulator by effective timestamp before
-changing it. Changing the function without versioning it would reprice
-historical chart samples. Add a migration plan for open and historical
-positions before removing any symbol. Increase the 32-row holdings and
-watchlist bounds before expanding the catalogue past that size.
+## محدودیت‌های نمودار
 
-## Verification
+[ارزش‌گذاری](../serverless/finance/portfolio.ts) از یک فهرست مشترک بازار استفاده می‌کند. زمان دریافت آخرین قیمت فهرست با زمان وقوع معامله تفاوت دارد. وضعیت هر قیمت در `markStatus` است. قیمت کهنه فقط با برچسب کهنه منظور می‌شود. موقعیت بدون قیمت معتبر همراه تعداد و بهای اصلی در `unpriced` می‌ماند. در هر دو حالت `valuation` برابر `partial` و مقدار جاری نمودار تهی است.
 
-Run `pnpm exec vitest run tests/engine.test.ts`. Tests execute the migrations
-and Worker SQL in transactional SQLite, including concurrent submissions,
-owner isolation, rounding, replay, rollback, historical valuation, portfolio
-deletion and pagination. The local Worker integration suite tests D1 and HTTP
-behavior separately.
+نمودار از ۴۷ جست‌وجوی شاخص‌دار در یک درخواست SQLite و ارزش‌گذاری جاری تشکیل می‌شود. موجودی هر نمونه از آخرین رسید ثبت‌شده تا آن لحظه گرفته می‌شود. پیش از اولین معامله فقط تخصیص اولیه وجود دارد. برای هر دارایی، قیمت پایانی آخرین بازهٔ کامل منتهی به زمان نمونه ملاک است. زمان آخرین تغییر هر موقعیت و قیمت مرجع تأیید آن در رسید ذخیره می‌شود. قیمت پایانی قبل از آخرین تغییر آن موقعیت برای ارزش‌گذاری استفاده نمی‌شود، حتی اگر پس از آن نماد دیگری معامله شده باشد. پیش از اولین قیمت پایانی بعدی، فقط قیمت معاملهٔ ثبت‌شده در کنترل تأیید همان رسید با عمر کمتر از ۳۰ ثانیه پذیرفته می‌شود. قیمت ساعت بعد یا کندل در حال تشکیل وارد محاسبه نمی‌شود. کوتاه‌ترین بازهٔ قابل پوشش تا سقف یک سال انتخاب می‌شود. برای کنترل بار، هر درخواست تا چهار نماد با اولویت آخرین موقعیت‌ها و حداکثر دو خواندن هم‌زمان تاریخچه دارد. نمونه‌ای که حتی یک قیمت لازم را ندارد در آرایهٔ `history` مقدار `null` دارد. `historyPartial` وجود شکاف را نشان می‌دهد. آرایهٔ قدیمی `points` مختص سازگاری است و فاصله‌های زمانی نمودار تلگرام را حفظ نمی‌کند.
+
+## سازگاری و بررسی محلی
+
+مسیر کمکی Worker و D1 یک شبیه‌ساز مستقل با USD، قیمت چهاررقمی و تعداد هشت‌رقمی است. این مسیر در زمان قطع داده، جایگزین والکس در تلگرام نمی‌شود. ماژول قدیمی `serverless/engine.ts` برای آزمون حساب‌های نسخهٔ قبلی نگهداری شده و حساب ارتقایافته را نمی‌پذیرد.
+
+آزمون‌های زیر با دادهٔ کنترل‌شده و SQLite محلی اجرا می‌شوند و هیچ سفارش یا تأیید دسترسی واقعی به ارائه‌دهنده ایجاد نمی‌کنند.
+
+```sh
+pnpm exec vitest run tests/tg-finance.test.ts tests/tg-engine.test.ts tests/tg-database.test.ts
+pnpm exec vitest run tests/engine.test.ts
+```

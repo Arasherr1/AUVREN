@@ -1,18 +1,16 @@
-# Launch target for Telegram Serverless
+# AUVREN-LIVE-MARKET-HYBRID-AI-001
 
-Proposed base `main` and head `feat/telegram-serverless`.
+مقصد بازبینی `main`، شاخهٔ تغییرات `feature/live-market-hybrid-ai` و مبنای بازبینی `aaa2d13` است. هدف اصلی همچنان Telegram Serverless است.
 
-## Changes
+- [سیاست داده](MARKET-DATA.md) و [آزمون والکس](WALLEX-INTEGRATION.md) را با قرارداد فهرست، نمودار و سفارش تطبیق دهید.
+- روی SQLite محلی، کنترل [دفتر مالی](ENGINE.md)، انتقال مستقل USDT، تکرار سفارش، جداسازی حساب و [بازگشت](MARKET-MIGRATION.md) را بررسی کنید.
+- [شاخص‌ها و Gemma 4](AI.md) را جداگانه بررسی کنید. تحلیل عددی بدون مدل کار می‌کند. فقط با رضایت کاربر، سرور موضوع ازپیش‌تعریف‌شده، دستهٔ وضعیت و در صورت نیاز زبان پاسخ را برای مدل روی Workers Free می‌فرستد. متن پرسش، هویت و ارقام مالی در ورودی مدل جایی ندارند.
+- [درگاه Hugging Face](HYBRID-AI.md) غیرفعال است. [آزمایش دستگاه](ON-DEVICE.md) خارج از بستهٔ اصلی است. نشان مایل تأییدشدهٔ AUV و شبیه‌ساز مستقل USD حفظ شده‌اند.
 
-- Use Telegram hosting, SDK-verified endpoint calls, built-in SQLite and short-lived cache counters. The native build requires no Cloudflare configuration.
-- Bind each launch to a tab and owner, recheck balances on contention and commit a fill, its new account revision and notifications together. Keep rewards unique and rule-based education labeled.
-- Retain the independent browser practice environment, Prism wordmark, AUV currency glyph and headers without the DEMO badge.
-- Exercise the compiled endpoint with a local SDK substitute and SQLite. Document privacy, credential handling and BotFather setup in English and Persian.
+## روش بررسی
 
-## Verification
+برای بررسی محلی تلگرام `pnpm verify:telegram` و برای هر دو محیط `pnpm verify` را اجرا کنید. برای WebKit پس از نصب مرورگر از `TEST_WEBKIT=1 pnpm test:telegram` استفاده کنید. فهرست ماژول‌ها و فایل‌های خروجی را با `pnpm exec tgcloud status` ببینید. این بررسی‌ها به توکن یا اجرای مدل واقعی نیاز ندارند. [راهنمای پروژه](../README.md) و [چک‌لیست عرضه](PRODUCTION-CHECKLIST.md) جزئیات را توضیح می‌دهند.
 
-Run `pnpm verify:telegram` for native checks and `pnpm verify` for both targets. Use `TEST_WEBKIT=1 pnpm test:telegram` for an additional browser engine. Run `pnpm exec tgcloud status` to check the module and static file inventory. No credential or hosted inference is required.
+## خارج از محدودهٔ بازبینی
 
-## Before release
-
-Keep merge and deployment separate. Check the bot's Serverless availability, zero-cost terms, storage security and real-device behavior. The CLI login and any remote migration or publication are outside CI.
+ادغام، اتصال به ربات، تغییر KV، مهاجرت، انتشار و آزمون زندهٔ مدل نیازمند تأییدهای مستقل‌اند. توکن افشاشده را فوراً باطل کنید و هرگز اعتبارنامه را ارسال یا در مخزن و گزارش ثبت نکنید. پس از تأیید دسترسی، [بررسی وضعیت](LAUNCH-FA.md) با `pnpm ai:status` فقط تنظیمات را می‌خواند. تأیید طرح Workers Free در داشبورد و مجوز مستقل تغییر KV پیش‌نیاز `pnpm ai:setup` در ترمینال خصوصی‌اند.

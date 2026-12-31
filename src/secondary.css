@@ -783,3 +783,23 @@
     padding-block: 10px;
   }
 }
+.sec-questions {
+  flex-wrap: wrap;
+}
+.sec-suggest > div,
+.sec-selector.card {
+  min-width: 0;
+}
+.sec-selector strong {
+  overflow-wrap: anywhere;
+}
+.sec-brief .source {
+  margin: 7px 0 0;
+  font-size: 11px;
+  line-height: 1.35;
+}
+.sec-brief:has(.source) .sec-brief-chart {
+  bottom: 28px;
+  height: 42%;
+  width: 44%;
+}

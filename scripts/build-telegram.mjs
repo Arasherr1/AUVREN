@@ -14,5 +14,9 @@ const result = await build({
 })
 if (Object.values(result.metafile.outputs).some((file) => file.imports.length))
   throw Error('Telegram backend must be self-contained.')
+// Fail the release if the production bundle starts importing a simulator.
+const inputs = Object.values(result.metafile.outputs).flatMap((file) => Object.keys(file.inputs))
+if (inputs.some((path) => /^(?:worker\/(?:market|trading)|serverless\/engine|tests\/)/.test(path)))
+  throw Error('Simulation modules cannot ship in the native endpoint.')
 // Telegram reads its static policies from tgcloud.jsonc.
 await rm('dist-telegram/_headers', { force: true })

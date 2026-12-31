@@ -1,3 +1,4 @@
+import { fixtureMarket } from './tg-fixture'
 import { DatabaseSync } from 'node:sqlite'
 import { runInNewContext } from 'node:vm'
 import { buildSync } from 'esbuild'
@@ -85,13 +86,5 @@ export function createRuntime() {
       return { rowsAffected: Number(changes) }
     },
   }
-  const rates = new Map<string, number>()
-  const cache = {
-    async incr(key: string, by: number) {
-      const count = (rates.get(key) ?? 0) + by
-      rates.set(key, count)
-      return count
-    },
-  }
-  return { db, cache, sqlite }
+  return { db, sqlite, ...fixtureMarket() }
 }
