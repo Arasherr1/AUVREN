@@ -270,7 +270,6 @@
   flex: none;
 }
 
-/* The matte AUV vector sits unchanged in its own navy holder. */
 .sec-credit.card {
   display: grid;
   grid-template-columns: 34% 1fr;
@@ -313,7 +312,7 @@
     0 6px 14px #0005;
 }
 .sec-holder img {
-  width: 65%;
+  width: 100%;
   height: auto;
 }
 .sec-total {

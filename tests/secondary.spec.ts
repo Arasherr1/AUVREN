@@ -20,11 +20,13 @@ test('the AUVREN header and AUV credits use distinct marks', async ({ page }) =>
   await expect(prism).toHaveAttribute('src', '/AUVREN-Prism.svg')
   await expect(prism).toHaveAttribute('alt', '')
   await prism.evaluate((img: HTMLImageElement) => img.decode())
-  await expect(page.getByRole('img', { name: 'AUV', exact: true })).toHaveAttribute(
-    'src',
-    '/AUV-mark.svg',
-  )
-  await expect(tab(page, 'AUV').locator('.glyph')).toHaveCSS('mask-image', /\/icons\/auv\.svg/)
+  const credit = page.getByRole('img', { name: 'AUV', exact: true })
+  await expect(credit).toHaveAttribute('src', '/AUV-mark.svg')
+  await credit.evaluate((img: HTMLImageElement) => img.decode())
+  await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href', '/AUV-mark.svg')
+  const glyph = tab(page, 'AUV').locator('.glyph')
+  await expect(glyph).toHaveCSS('mask-image', /\/icons\/auv\.svg/)
+  await expect(glyph).toHaveCSS('background-color', 'rgb(32, 220, 163)')
 })
 
 test('AI history survives a reload, shows its source, and can be erased', async ({ page }) => {
