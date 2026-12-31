@@ -77,7 +77,6 @@ export default function Portfolio() {
             <>
               <div className="row section">
                 <h2>Asset distribution</h2>
-                <small>Demo</small>
               </div>
               <div className="distribution">
                 {parts.map((h, i) => (

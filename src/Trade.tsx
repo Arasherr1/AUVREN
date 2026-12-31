@@ -360,15 +360,14 @@ export default function Trade() {
   )
   return (
     <>
-      <div className="row trade-head">
+      <header className="trade-head">
         <button className="icon-btn" aria-label="Back" onClick={back}>
           <ArrowLeft />
         </button>
         <button className="pair-button" onClick={() => open('pair')}>
           {symbol} / USD <ChevronDown size={18} />
         </button>
-        <span className="demo">Demo</span>
-      </div>
+      </header>
       <div className="row ticker">
         <div>
           <strong>{price(a.price)}</strong>
@@ -414,7 +413,7 @@ export default function Trade() {
         </Sheet>
       )}
       {panel === 'chart' && (
-        <Sheet title={symbol + ' / USD · Demo'} onClose={() => open(undefined)}>
+        <Sheet title={symbol + ' / USD · Simulated'} onClose={() => open(undefined)}>
           {chart(true)}
         </Sheet>
       )}

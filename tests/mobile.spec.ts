@@ -11,6 +11,7 @@ async function start(page: Page) {
   await expect(page.getByText('Explore markets', { exact: true })).toBeVisible()
 }
 async function noOverflow(page: Page) {
+  await expect(page.locator('header').getByText(/^demo$/i)).toHaveCount(0)
   // Decorative ribbons deliberately extend outside clipped cards. Check the
   // actual viewport, interactive targets and content, excluding pseudo-elements.
   await expect
@@ -52,6 +53,8 @@ for (const width of [320, 360, 390, 430]) {
     await noOverflow(page)
     await tab(page, 'Trade').click()
     await page.locator('#order').fill('100')
+    const pair = await page.locator('.pair-button').boundingBox()
+    expect(Math.abs(pair!.x + pair!.width / 2 - width / 2)).toBeLessThanOrEqual(1)
     await noOverflow(page)
     await button(page, 'Review demo order').click()
     const sheet = page.getByRole('dialog')

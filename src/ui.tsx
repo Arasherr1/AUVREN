@@ -66,17 +66,15 @@ export function Header({
             {me.unread > 0 && <i />}
           </button>
         ) : mode === 'back' ? (
-          <span className="icon-btn" />
-        ) : (
-          <span className="demo">Demo</span>
-        )}
+          <span className="icon-btn" aria-hidden="true" />
+        ) : null}
       </div>
       <div className="row">
         <h1>
           {icon}
           {title}
         </h1>
-        {action ?? (mode === 'center' && <span className="demo">Demo</span>)}
+        {action}
       </div>
     </header>
   )

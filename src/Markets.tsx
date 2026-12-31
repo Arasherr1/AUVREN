@@ -99,7 +99,7 @@ export function Home() {
         <h2>Market pulse</h2>
         <span className="subpair">
           <Coin symbol={a.symbol} size={21} />
-          {a.symbol} / USD · Demo data
+          {a.symbol} / USD · Simulated
         </span>
         <div className="pulse">
           <div>
@@ -225,7 +225,7 @@ export function MarketList() {
       <Segments options={['All', 'Watchlist']} value={filter} onChange={setFilter} label="Market list" />
       <div className="row section">
         <h2>Market overview</h2>
-        <small>Demo data</small>
+        <small>Simulated</small>
       </div>
       <div className="card overview">
         <div>

@@ -5,6 +5,7 @@ Proposed base `main` and head `feat/auvren-mini-app`.
 ## Summary
 
 - Build the nine connected mobile views, supplied Aperture identity and an adapted Blacknest navigation and component suite.
+- Keep the page headers clear of demo badges. Mark simulated data alongside prices and explain the practice order before confirmation.
 - Verify Telegram launches, isolate demo sessions, enforce account boundaries and guard API requests.
 - Persist atomic simulated fills, equity snapshots, watchlists, credits, notifications, preferences and quota-controlled educational conversations.
 - Add deployment packaging, local D1, a read-only GitHub Actions workflow and a separate launch checklist.
@@ -15,6 +16,6 @@ Run `pnpm verify` on the candidate, then the optional WebKit smoke suite. See th
 
 ## Review gates
 
-The original remote had no commits. The local base is an empty initialization commit. Before publishing, recheck remote refs and obtain explicit approval for public distribution of the supplied vectors. If the remote remains empty and initialization is approved, publish the empty base first, then the implementation branch and a draft PR. If someone initialized the remote in the meantime, reconcile with their history without force-pushing. This PR does not authorize merging, deployment, enabling paid services or enabling hosted inference.
+The repository started empty. The base is an initialization commit without application code. This change is for review only. Merging and public deployment require separate approval. Keep hosted inference disabled until eligibility and billing have been verified.
 
 Real Telegram devices, target account billing and production behavior still require launch checks. No bot token or production database ID belongs in the diff.
