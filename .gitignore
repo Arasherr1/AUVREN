@@ -13,3 +13,6 @@ coverage/
 *.sqlite*
 .DS_Store
 wrangler.production.jsonc
+.tgcloud/
+dist-telegram/
+tgcloud/lib/auvren.js

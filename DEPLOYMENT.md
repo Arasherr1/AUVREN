@@ -1,78 +1,67 @@
-# Launch guide
+# Launch on Telegram Serverless
 
-## Current state
+The native target uses Telegram hosting, an endpoint, the bot's built-in SQLite and a short-lived rate-limit cache. There is no Cloudflare account, bot API token, domain purchase, webhook, server process, external inference or paid data feed in this path. Keep the [optional Worker build](docs/CLOUDFLARE.md) separate. Its D1 migrations and accounts have no effect on Telegram.
 
-No public deployment, remote migration, account change or BotFather registration is included in the verification workflow. The D1 ID in [wrangler.jsonc](wrangler.jsonc) is a placeholder. The connected Cloudflare session could not read subscriptions. Treat billing and available headroom as unverified. Running a successful local dry run establishes packaging only.
+## 1. Verify locally
 
-## 1. Verify the account and cost ceiling
-
-Before creating or changing resources, get separate approval for public deployment and verify the exact account in the Cloudflare dashboard. Check that Workers is on Free, D1 has available capacity, workers.dev is available, and there are no paid overages, automatic billing paths or other projects consuming the required quota. Check that both the Worker and database names are unused or already belong to this AUVREN deployment. Never take over an existing resource by name alone. Confirm owner approval to publish the brand assets separately.
-
-Check these values again on launch day. The reference limits below came from Cloudflare's product documentation.
-
-| Service | Free allowance | Operational effect |
-| --- | --- | --- |
-| [Workers](https://developers.cloudflare.com/workers/platform/limits/) | 100,000 dynamic requests a day, 10 ms CPU per invocation | The ceiling is account-wide. The Worker may stop responding at the cap |
-| [Static Assets](https://developers.cloudflare.com/workers/platform/pricing/) | Static asset requests are free. Up to 20,000 files per version on Free | The Worker runs first for API paths only |
-| [D1 pricing](https://developers.cloudflare.com/d1/platform/pricing/) | 5 million rows read and 100,000 rows written per day. 5 GB total | Count triggers, indexes and cleanup writes. Free operations fail when exhausted |
-| [D1 limits](https://developers.cloudflare.com/d1/platform/limits/) | 10 databases, 500 MB per database, seven days of Time Travel | Use one database. Plan storage recovery before reaching the limit |
-| [Workers AI](https://developers.cloudflare.com/workers-ai/platform/pricing/) | 10,000 Neurons daily, subject to model and account eligibility | Disabled in this configuration. Use the rule-based path |
-
-If the dashboard requires a payment method, upgrade, paid plan or further authorization, stop the affected action. Continue using the local Worker and D1. If only AI eligibility is uncertain, leave both AI settings absent. Do not select a domain registration, turn on paid logging or configure a paid gateway. Review [AI controls](docs/AI.md) before considering an opt-in. The budget estimates are not a guarantee of zero billing on a paid account.
-
-## 2. Verify the exact release locally
-
-Use a clean working tree on the reviewed implementation commit, Node 24 and pnpm 11.25.0.
+Use Node 24 and pnpm 11.25.0 from a clean checkout of the approved commit.
 
 ```sh
 pnpm install --frozen-lockfile
 pnpm exec playwright install --with-deps chromium
-pnpm verify
-pnpm audit --prod
+pnpm verify:telegram
+pnpm exec tgcloud status
 ```
 
-For an additional mobile WebKit pass, install the browser and run `pnpm webkit` after the build. The WebKit tests use an isolated Worker with a local self-signed HTTPS endpoint. The test-only TLS exception is confined to loopback. The public app requires a valid certificate.
+The Vite build uses Telegram mode and writes the site to `dist-telegram/`. The build also compiles the server code to `tgcloud/lib/auvren.js`. Both are generated and ignored by Git. Always build the exact version you intend to release before using the CLI. The two tracked modules are [the schema](tgcloud/schema.js) and [the endpoint](tgcloud/endpoints/auvren.js). The CLI reads [tgcloud.jsonc](tgcloud.jsonc). All three modules and the static folder should be listed on first installation. On a machine without a linked bot, the warning about a missing snapshot is expected.
 
-## 3. Configure a dedicated Worker and D1
+The Playwright harness uses a synthetic verified launch and serves the compiled site from intercepted requests. It runs the built endpoint inside a local JS VM with a SQLite adapter. This tests the integration contract. Only the actual platform can verify the bot configuration, SDK access, production quotas, encryption and migration plan. The CLI's `run` command runs against real bot data. Do not use it as a local test.
 
-Perform this section only after the first section is satisfied. Use a scoped Cloudflare login for the intended account with just the required Workers Scripts and D1 access. Confirm the account via `pnpm exec wrangler whoami`. Select a free workers.dev subdomain in Workers & Pages if one has not been assigned. No custom domain or DNS record is needed.
+## 2. Check the bot and cost limit
 
-1. Create the new project database once with `pnpm exec wrangler d1 create auvren`. If prompted to edit the config automatically, decline and review the binding manually. Record the returned UUID. If the dedicated database already exists, verify its ID and reuse it.
-2. Copy `wrangler.jsonc` to the ignored file `wrangler.production.jsonc`. Replace the all-zero database ID in the copy with the verified UUID and confirm the binding is named DB. Set the intended account_id in the copy if needed. Keep workers_dev enabled, preview_urls disabled and AI absent.
-3. Check the target, outstanding migrations and a new dry run before applying any remote change.
+1. Open [@BotFather](https://t.me/BotFather). Use `/mybots` to select the dedicated AUVREN bot. If creating a bot is authorized and needed, use `/newbot`. Confirm the username and owner.
+2. Inspect **Serverless** for availability, free usage, limits, storage and billing on that bot before enabling it. [Telegram describes its bot platform as free](https://core.telegram.org/bots). The [Serverless reference](https://core.telegram.org/bots/serverless) does not guarantee a specific free execution or storage budget. Stop if charges, payment details, upgrades, automatic overages or unclear terms prevent confirming zero cost. Never configure a payment method.
+3. Verify [Bot Developer Terms](https://telegram.org/tos/bot-developers), including section 4.4 on protection of stored data and separate key storage. Confirm the provider's controls, recovery policy and the bot's privacy notice and contact before accepting user data. Do not assume a local test proves compliance.
+4. Get explicit authorization for public release. Keep public GitHub review, merge and deployment decisions separate.
+
+## 3. Connect privately
+
+Once authorized, enable **Serverless** for this bot in BotFather. Under **Serverless → CLI Access → Access token**, obtain the dedicated CLI credential. Enter it only at the private interactive prompt.
 
 ```sh
-pnpm exec wrangler d1 migrations list auvren --remote --config wrangler.production.jsonc
-pnpm exec wrangler deploy --dry-run --config wrangler.production.jsonc
+pnpm exec tgcloud login
+pnpm exec tgcloud fetch
+pnpm exec tgcloud status
+pnpm exec tgcloud diff
 ```
 
-4. For an existing database, record an approved recovery point first. Review each migration. Migration 0003 retains the latest 50 notices per user. Apply to the dedicated database and deploy only the reviewed build.
+Use a private terminal. The CLI keeps its credentials in the ignored `.tgcloud/` folder. Never send the token in chat or add it to project files, command-line arguments, screenshots, browser code or Git. A bot API token is a different credential. Do not run the scaffolder in this existing project. If any unrelated schema, handlers, modules, tasks or site files exist, stop and resolve ownership first. Fetch refreshes the local snapshot. Review it before every release. Avoid force pushes.
+
+## 4. Deploy only after approval and the checks above
+
+Use a dedicated project. A full unscoped push can remove modules. The first command below updates the remote schema declaration. A migration is a separate database operation.
 
 ```sh
-pnpm exec wrangler d1 migrations apply auvren --remote --config wrangler.production.jsonc
-pnpm exec wrangler deploy --config wrangler.production.jsonc
+pnpm exec tgcloud push tgcloud/schema.js
+pnpm exec tgcloud migrate --dry-run
 ```
 
-5. Copy the precise HTTPS address printed by Wrangler. It will normally be `https://auvren.<subdomain>.workers.dev/`. The initial deployment supports browser demo. Telegram auth fails closed until the secret exists. Check `/api/health`, a browser demo login, the inbox and one small paper trade. Check Worker errors, CPU and D1 row metrics. Confirm static response headers and the SDK URL.
-
-## 4. Connect BotFather
-
-1. Open the verified [@BotFather](https://t.me/BotFather) in Telegram. Use **/newbot** if a bot has not been created. Otherwise use **/mybots** and choose the intended bot. Confirm the bot username before continuing.
-2. Obtain the token privately from BotFather. Run the interactive command below from a secure terminal. Paste the token only at the hidden prompt. Never place it in a shell argument, repository, browser bundle, issue or chat.
+Expect the new `auvren_records` table with the four declared indexes on first deployment. Stop on unexpected drops or changes. Review a backup and recovery plan for any existing database. The next commands apply changes and publish the endpoint and static site together.
 
 ```sh
-pnpm exec wrangler secret put BOT_TOKEN --config wrangler.production.jsonc
+pnpm exec tgcloud migrate
+pnpm exec tgcloud push tgcloud/lib/auvren.js tgcloud/endpoints/auvren.js dist-telegram/
+pnpm exec tgcloud status
 ```
 
-3. In BotFather select **/mybots → your bot → Bot Settings → Configure Mini App → Enable Mini App**. In versions that show **Main Mini App**, select that entry. Supply the exact workers.dev HTTPS root URL from the successful deployment. Save the settings.
-4. Set the launch label and approved profile media. Optionally use **/setmenubutton** to point a chat menu button at the same URL. It is independent of the Main Mini App launch button.
-5. Open the bot profile and press **Launch app**. Also try `https://t.me/<bot_username>?startapp`. Check that Account shows the correct Telegram user. Verify the simulated market label on Home and the no-real-funds notice during order review. A direct browser visit must create a separate demo identity.
-6. On real Android and iOS devices test back, closing a sheet, sign-out, relaunch, safe areas, keyboard, rotation, connectivity changes and reduced motion. Confirm an order and reward persist through relaunch. Check an expired or forged launch cannot authenticate. Verify two distinct Telegram users have independent balances, watchlists and chat histories. Avoid sharing launch URLs containing raw initData.
+Use the exact HTTPS address printed by the CLI, of the form `https://app<app_id>.tgcloud.ai/`. The public page without a Telegram launch asks the visitor to open the Mini App inside Telegram. It cannot create a Telegram account from arbitrary browser data.
 
-This integration uses [Telegram Mini Apps](https://core.telegram.org/bots/webapps), no webhook and no polling. Keep a clear privacy and support contact on the bot profile. Review the [current blockchain rules](https://core.telegram.org/bots/blockchain-guidelines) and applicable Mini App terms before changing the product scope.
+## 5. Set the Main Mini App
 
-## 5. Monitor and recover
+1. Go to **@BotFather → /mybots → AUVREN bot → Bot Settings → Configure Mini App → Enable Mini App**. Some clients call this **Main Mini App**. Supply the HTTPS address printed by the CLI and save.
+2. Optionally set the same URL using `/setmenubutton`. A message handler is unnecessary for launching the Mini App.
+3. From the bot profile choose **Launch app**, then check `https://t.me/<bot_username>?startapp`. Verify the profile, correct currency mark, simulation disclosure, safe areas, virtual keyboard, haptics, Back and Close on real iOS and Android. Check Telegram Web embedding and actual response headers.
+4. Check that an order, a lesson, a saved setting and a chat persist after reopening. Test disconnection after confirmation, a second account, sign-out and deletion on disposable test accounts. Monitor errors and usage before wider access.
+5. For rollback, disable the Mini App entry if needed, fetch the current snapshot, rebuild the last known compatible commit and publish its scoped code and static assets only. Do not reverse database migrations automatically. Revoke compromised CLI credentials via BotFather.
 
-Monitor the account-wide counters and database size early. Daily free allocations reset at 00:00 UTC. If limits approach, restrict onboarding, keep hosted AI off and investigate request volume. Avoid retry loops. If necessary, disable the bot entry point and restrict the dedicated Worker. Removing the bot entry alone does not disable public browser access. Do not enable overages to recover availability.
-
-For a bad build, identify the last compatible Worker version in Deployments and roll back only AUVREN. A code rollback does not undo a D1 migration. Prefer a reviewed forward migration for database changes. Use D1 Time Travel only with explicit recovery approval after assessing potential loss of newer orders and confirmed credit claims.
+[راهنمای فارسی](docs/LAUNCH-FA.md)

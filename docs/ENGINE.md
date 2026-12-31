@@ -5,6 +5,8 @@ simulation runs continuously, even outside stock exchange hours. It has no
 broker, external price feed, order book, slippage, leverage or short selling.
 AUV has no trading pair and cannot fund orders. Trading results never grant AUV.
 
+The Telegram and Worker targets share [price, fee and valuation rules](../worker/trading.ts). The Telegram target passes the same logical routes to the SDK, using [native settlement](../serverless/engine.ts) and [SQLite storage](../serverless/store.ts). See [architecture](../ARCHITECTURE.md) for its concurrency and session controls. The HTTP and D1 specifics below apply to the optional Worker target.
+
 ## HTTP surface
 
 Use the authenticated session, expected account ID header and same-origin JSON request conventions in the

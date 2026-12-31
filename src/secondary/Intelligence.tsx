@@ -16,21 +16,10 @@ import type { Conversation, Intelligence as Workspace } from '../../shared/core'
 import type { Asset } from '../../shared/engine'
 import { useApp, useData, api } from '../app'
 import { Header, Sheet, Coin, Sparkline, State } from '../ui'
+import { requestId } from '../request-id'
 import { Action, useTask } from './common'
 
 const Markdown = lazy(() => import('react-markdown'))
-
-// Older iOS WebViews support getRandomValues but predate randomUUID.
-function requestId() {
-  if (typeof crypto.randomUUID === 'function') return crypto.randomUUID()
-  const bytes = crypto.getRandomValues(new Uint8Array(16))
-  bytes[6] = (bytes[6] & 0x0f) | 0x40
-  bytes[8] = (bytes[8] & 0x3f) | 0x80
-  const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('')
-  return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join(
-    '-',
-  )
-}
 
 function Briefing({ asset }: { asset: Asset }) {
   const { change, spark } = asset

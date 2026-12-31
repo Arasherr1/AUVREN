@@ -1,6 +1,26 @@
 import type { Asset, Portfolio } from '../shared/engine'
 import { getAsset } from './market'
-import { encode } from './http'
+import { encode, fields, invalid } from './http'
+
+export const dailyLimit = 40
+const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+export function parseQuestion(body: Record<string, unknown>) {
+  fields(body, 'symbol', 'conversationId', 'requestId', 'question')
+  const { symbol, conversationId, requestId } = body
+  const question = typeof body.question === 'string' && body.question.trim()
+  if (
+    !question ||
+    question.length > 500 ||
+    /[\r\n]/.test(question) ||
+    typeof symbol !== 'string' ||
+    typeof requestId !== 'string' ||
+    !uuid.test(requestId) ||
+    (conversationId !== undefined && (typeof conversationId !== 'string' || !uuid.test(conversationId)))
+  )
+    invalid()
+  return { symbol, conversationId, requestId, question }
+}
 
 const usd = (value: number) => '$' + value.toFixed(Math.abs(value) < 1 ? 4 : 2)
 const pct = (value: number) => value.toFixed(2) + '%'

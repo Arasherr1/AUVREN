@@ -16,6 +16,7 @@ import type { Preferences, Notifications as Inbox, Notice } from '../../shared/c
 import type { Portfolio } from '../../shared/engine'
 import { useApp, api, useData, money } from '../app'
 import { Header, Sheet, Segments, State } from '../ui'
+import { nativeTelegram } from '../telegram'
 import { Action, dateLabel, useTask } from './common'
 
 const accountActions = [
@@ -165,13 +166,15 @@ function AccountSheet({
               </p>
               <h3>Privacy</h3>
               <p>
-                AUVREN stores your profile, settings, simulated trades, watchlist, rewards and
-                conversations. When enabled, Workers AI receives simulated facts about your selected
-                topic. Your message stays in the app. Keep sensitive information out of chats.
+                {nativeTelegram
+                  ? 'Telegram verifies each request. Your Telegram ID, settings, simulated trades, watchlist, credits and chats stay in the bot’s database. Your name comes from the current launch.'
+                  : 'AUVREN stores your profile, settings, simulated trades, watchlist, rewards and conversations. When enabled, Workers AI receives simulated facts about your selected topic. Your message stays in the app.'}{' '}
+                Keep sensitive information out of chats.
               </p>
               <p>
-                Clear chats from Intelligence or delete your account to remove all associated data from
-                the app.
+                Clear chats from Intelligence or delete your account to remove your activity.
+                {nativeTelegram &&
+                  ' A short-lived sign-in record prevents a deleted session from being reused.'}
               </p>
               <div className="sec-actions card">
                 <Action icon={LogOut} title="Sign out" onClick={() => switchPanel('Sign out')} />
