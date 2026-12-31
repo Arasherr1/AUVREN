@@ -1,6 +1,6 @@
 # Launch on Telegram Serverless
 
-The native target uses Telegram hosting, an endpoint, the bot's built-in SQLite and a short-lived rate-limit cache. The default needs no Cloudflare account, bot API token, domain, webhook or paid data feed. To add Gemma after publishing the Telegram build, follow the [Workers Free setup](docs/AI.md). This uses server-side KV and the Workers AI REST endpoint. Keep the [optional Worker build](docs/CLOUDFLARE.md) separate. Its D1 migrations and accounts have no effect on Telegram.
+The native target uses Telegram hosting, an endpoint, the bot's built-in SQLite and a shared public market and rate-limit cache. The default Telegram build needs no Cloudflare account, bot API token, domain purchase, webhook, external inference or paid data feed. [Gemma 4](docs/AI.md) is optional through Workers AI REST on Workers Free. Hugging Face stays disabled. Keep the [optional Worker build](docs/CLOUDFLARE.md) separate. Its D1 migrations and accounts have no effect on Telegram.
 
 ## 1. Verify locally
 
@@ -22,7 +22,8 @@ The Playwright harness uses a synthetic verified launch and serves the compiled 
 1. Open [@BotFather](https://t.me/BotFather). Use `/mybots` to select the dedicated AUVREN bot. If creating a bot is authorized and needed, use `/newbot`. Confirm the username and owner.
 2. Inspect **Serverless** for availability, free usage, limits, storage and billing on that bot before enabling it. [Telegram describes its bot platform as free](https://core.telegram.org/bots). The [Serverless reference](https://core.telegram.org/bots/serverless) does not guarantee a specific free execution or storage budget. Stop if charges, payment details, upgrades, automatic overages or unclear terms prevent confirming zero cost. Never configure a payment method.
 3. Verify [Bot Developer Terms](https://telegram.org/tos/bot-developers), including section 4.4 on protection of stored data and separate key storage. Confirm the provider's controls, recovery policy and the bot's privacy notice and contact before accepting user data. Do not assume a local test proves compliance.
-4. Get explicit authorization for public release. Keep public GitHub review, merge and deployment decisions separate.
+4. Obtain written [Wallex permission](docs/WALLEX-INTEGRATION.md) and approval for the [financial transition](docs/MARKET-MIGRATION.md). No exchange API key is needed. External inference stays off. Verify access to the public data routes from the target bot in an authorized test.
+5. Obtain separate owner approval for merge, live KV changes, migration, deployment and public release. Code review grants none of these permissions.
 
 ## 3. Connect privately
 
@@ -39,14 +40,14 @@ Use a private terminal. The CLI keeps its credentials in the ignored `.tgcloud/`
 
 ## 4. Deploy only after approval and the checks above
 
-Use a dedicated project. A full unscoped push can remove modules. The first command below updates the remote schema declaration. A migration is a separate database operation.
+Use a dedicated project. A full unscoped push can remove modules. Before sending the schema, review a verified recoverable backup. With explicit approval to read the target schema, first use `pnpm exec tgcloud migrate --local --dry-run`. This still contacts the real database. The first command below updates the remote schema declaration. A migration is a separate database operation.
 
 ```sh
 pnpm exec tgcloud push tgcloud/schema.js
 pnpm exec tgcloud migrate --dry-run
 ```
 
-Expect the new `auvren_records` table with the four declared indexes on first deployment. Stop on unexpected drops or changes. Review a backup and recovery plan for any existing database. The next commands apply changes and publish the endpoint and static site together.
+Expect only the added `auvren_inference` table with five indexes on v1. A new installation also creates `auvren_records` with four indexes. Stop on unexpected drops or changes. Review a backup and recovery plan for any existing database. Obtain separate migration approval before the first command and deployment approval before the second.
 
 ```sh
 pnpm exec tgcloud migrate
@@ -62,6 +63,14 @@ Use the exact HTTPS address printed by the CLI, of the form `https://app<app_id>
 2. Optionally set the same URL using `/setmenubutton`. A message handler is unnecessary for launching the Mini App.
 3. From the bot profile choose **Launch app**, then check `https://t.me/<bot_username>?startapp`. Verify the profile, correct currency mark, simulation disclosure, safe areas, virtual keyboard, haptics, Back and Close on real iOS and Android. Check Telegram Web embedding and actual response headers.
 4. Check that an order, a lesson, a saved setting and a chat persist after reopening. Test disconnection after confirmation, a second account, sign-out and deletion on disposable test accounts. Monitor errors and usage before wider access.
-5. For rollback, disable the Mini App entry if needed, fetch the current snapshot, rebuild the last known compatible commit and publish its scoped code and static assets only. Do not reverse database migrations automatically. Revoke compromised CLI credentials via BotFather.
+5. For rollback, disable the Mini App entry if needed, fetch the current snapshot, follow the [version-aware rollback procedure](docs/MARKET-MIGRATION.md) and rebuild the last known compatible commit and publish its scoped code and static assets only. Do not reverse database migrations automatically. Revoke exposed CLI credentials immediately via BotFather.
+
+## Optional Gemma 4 connection
+
+Check the privacy notice and verify the target bot's free limits and **Workers Free** plan in the dashboards. Confirm Gemma eligibility and a hard stop at the free cap. Stop on ambiguous billing, card prompts, paid credits or overages. Revoke any exposed token immediately. Keep credentials out of chat, command arguments, logs, screenshots, source files and Git.
+
+Once authorized to read the linked bot's KV, run `pnpm ai:status` in a private terminal. It checks configuration presence, shape and the saved plan marker. With approval to verify the token, `pnpm ai:status --verify` adds a read-only token check. Neither command makes an inference request or verifies billing, permissions for the model or remaining quota.
+
+After an approved Telegram release, follow the [private setup guide](docs/LAUNCH-FA.md) for `pnpm ai:setup`. Setup and `pnpm ai:off` both change **live Telegram KV** and each requires explicit authorization. A live model test consumes quota and needs separate approval. Local checks and CI require none of these steps.
 
 [راهنمای فارسی](docs/LAUNCH-FA.md)

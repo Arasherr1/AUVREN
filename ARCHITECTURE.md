@@ -8,9 +8,23 @@ Telegram serves the compiled `dist-telegram/` site and [auvren endpoint](tgcloud
 
 Telegram's SDK has no foreign keys or documented multi-call transaction primitive. A single SQLite INSERT … SELECT with a conditional upsert writes the next account revision and its new journal entry together. A duplicate quote returns its existing fill. A concurrent change selects no rows and runs the operation against the new state, at most five attempts. Settlement checks the server clock again inside SQLite. AUV ledger entries, unlocks, credit notifications and chat receipts use the same conditional revision update. No balance depends on a cache entry. A failed commit changes no trading balance.
 
-The UI uses the route names below on both adapters. The native endpoint has no anonymous login. Health requires platform verification. Login needs an empty body and a verified launch. Logout invalidates the tab binding. Markets, order arithmetic, valuation, rewards and topic classification share server logic. Native Intelligence uses educational rules by default. [Gemma 4](docs/AI.md) is available after private setup and user opt-in. Each account can hold up to 16 valid quotes, 50 notices, 10 threads with 6 exchanges each and 40 new answers per UTC day. Order history pages contain up to 30 fills. A portfolio query uses 47 indexed as-of snapshots plus current holdings.
+The UI uses the route names below on both adapters. The native endpoint has no anonymous login. Health requires platform verification. Login needs an empty body and a verified launch. Logout invalidates the tab binding. Telegram uses separate Wallex pricing and settlement, with shared validated reward definitions. AI writes return a conflict on a failed compare-and-swap so a pending question cannot silently repopulate cleared chat history. Each account can hold up to 16 valid quotes, 50 notices, 10 threads with 6 exchanges each and 40 new answers per UTC day. Order history pages contain up to 30 fills. A portfolio query uses 47 indexed as-of snapshots plus current holdings.
 
-A Telegram AI request first commits the local lesson and a daily usage receipt together. The winning write can then reserve the shared budget in Telegram KV and use the SDK HTTP client for a single Cloudflare Workers AI request. A second conditional write reloads the latest authenticated state and updates only that exchange. Newer changes survive. A missing thread stays deleted. Only identical public presets can share cached answers.
+### Market and account boundary
+
+The [adapter](serverless/market/service.ts) uses SDK HTTPS GET, a fixed API origin and a reviewed set of spot base symbols. The market cache contains only public data, in-flight leases, backoff and counters. The app joins favorites after the shared read. USDT catalogue quotes without an exchange timestamp are labeled delayed. Only recent validated trades authorize [paper orders](docs/ENGINE.md). Chart history and gaps come from verified candles. The browser polls visible markets every 15 seconds and an active instrument every 5 seconds. Polls are non-overlapping and stop on loss of visibility or connectivity. The SDK callback can be discarded locally even when the remote operation cannot be cancelled.
+
+The `trading.usdt` field in the existing account record holds the version 2 practice balance. [Settlement arithmetic](shared/precision.ts) uses integers for prices and quantities. The first authorized access creates a one-time grant of 10,000 virtual USDT under the existing revision guard. Old USD receipts and positions remain unchanged. See [migration and rollback](docs/MARKET-MIGRATION.md). The native build rejects imports of simulator or test modules.
+
+### Intelligence boundary
+
+[Analytics](shared/analytics.ts) reads consecutive closed observations and reports missing data explicitly. Telegram computes the figures and risk summaries from Wallex and the user's virtual USDT account. The default lesson needs no inference. AUV unlocks a calculated comparison independently of model availability.
+
+[Gemma 4](docs/AI.md) is an optional explanation through Workers AI REST. It requires private setup on Workers Free and user opt-in. The model receives only an allowlisted topic, a categorical observation and, where applicable, a language selection. Questions, names, symbols, figures, launch data, portfolio details and prior messages stay out of model input. Only matching public presets qualify for the five-minute response cache.
+
+The Telegram endpoint saves the computed lesson and daily receipt together. Only the request that saved the lesson can reserve shared usage in Telegram KV and call the provider once. A later conditional update targets that exchange in the latest authenticated state, preserving newer edits and deletions. If the provider is unavailable or the response fails validation, the computed lesson remains.
+
+The separate [Hugging Face gateway](serverless/ai/gateway.ts) is disabled pending secure transport, private configuration and approval. Its additive `auvren_inference` table reserves cost and a concurrency lease with one conditional insertion. Gemma uses its own KV budget. See [Space privacy and quotas](docs/HYBRID-AI.md). The isolated device experiment is excluded from the deployed site and the primary dependency graph.
 
 ## Optional Worker runtime
 
@@ -32,7 +46,7 @@ Send a same-origin request with credentials. Mutations use `Content-Type: applic
 | GET, DELETE | /api/me | Account or irreversible deletion of the current account |
 | POST | /api/logout | Invalidate current session and clear cookie. Demo logout deletes the account |
 | GET, PUT | /api/preferences | Read or replace the four validated preference fields |
-| GET | /api/markets, /api/markets/:symbol | Simulated list or historical price samples |
+| GET | /api/markets, /api/markets/:symbol | Wallex list and OHLCV in Telegram, simulation in standalone Worker |
 | POST | /api/watchlist | Set favorite status for one asset |
 | GET | /api/portfolio | Valuation and equity history for the authenticated user |
 | POST | /api/orders/preview | Create a user-bound quote from an amount or quantity |
@@ -46,7 +60,7 @@ Send a same-origin request with credentials. Mutations use `Content-Type: applic
 
 ## Worker consistency and failure modes
 
-- [Trading](docs/ENGINE.md) describes integer precision, simulated prices, weighted cost basis and the conditional SQL statement that settles a trade. Each immediate order doubles as a fill. Its server-issued ID is both the quote key and the idempotency key. If the response is lost, retry that same ID or inspect order history. Every valuation samples the ledger with current or historical simulated prices.
+- [Worker trading](worker/trading.ts) uses integer precision, simulated prices, weighted cost basis and the conditional SQL statement that settles a trade. Each immediate order doubles as a fill. Its server-issued ID is both the quote key and the idempotency key. If the response is lost, retry that same ID or inspect order history. Every valuation samples the ledger with current or historical simulated prices.
 - [Rewards](worker/rewards.ts) check the server answer key and grant the server-defined amount in one conditional insertion. The D1 ledger row is also the claim or redemption receipt. A unique account and item constraint stops duplicates. A database guard rejects overspending. The balance is the sum of at most four rows. AUV and trading are separate.
 - All notification writes happen in D1 triggers alongside the triggering operation. Preferences apply to new activity. System messages are always enabled. An indexed retention trigger keeps each inbox at 50 rows. Read state has no effect on order or credit history.
 - [Intelligence](docs/AI.md) maps questions to financial literacy topics. The optional Worker model only receives bounded, server-derived facts. A conditional reservation and a global budget trigger precede the external call. The shipped build uses the rules path, with no hosted inference. History has at most ten threads and six exchanges per thread. The service avoids repeating charges after a lost response.
