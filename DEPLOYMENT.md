@@ -15,6 +15,8 @@ pnpm exec tgcloud status
 
 The Vite build uses Telegram mode and writes the site to `dist-telegram/`. The build also compiles the server code to `tgcloud/lib/auvren.js`. Both are generated and ignored by Git. Always build the exact version you intend to release before using the CLI. The two tracked modules are [the schema](tgcloud/schema.js) and [the endpoint](tgcloud/endpoints/auvren.js). The CLI reads [tgcloud.jsonc](tgcloud.jsonc). All three modules and the static folder should be listed on first installation. On a machine without a linked bot, the warning about a missing snapshot is expected.
 
+TGCloud controls `X-Content-Type-Options` on its static responses. The 0.3.0 CLI schema (`node_modules/@tgcloud/cli/schema/tgcloud.json`, under `headers[].set`) reserves this header even when the value is `nosniff`. The server validates the hosting rules during upload, so a local `tgcloud status` can succeed with an invalid rule. Keep the Mini App's Content Security Policy in `tgcloud.jsonc` and leave the reserved header out. The separate Cloudflare configuration can still set it.
+
 The Playwright harness uses a synthetic verified launch and serves the compiled site from intercepted requests. It runs the built endpoint inside a local JS VM with a SQLite adapter. This tests the integration contract. Only the actual platform can verify the bot configuration, SDK access, production quotas, encryption and migration plan. The CLI's `run` command runs against real bot data. Do not use it as a local test.
 
 ## 2. Check the bot and cost limit
@@ -56,6 +58,23 @@ pnpm exec tgcloud status
 ```
 
 Use the exact HTTPS address printed by the CLI, of the form `https://app<app_id>.tgcloud.ai/`. The public page without a Telegram launch asks the visitor to open the Mini App inside Telegram. It cannot create a Telegram account from arbitrary browser data.
+
+### Resume after migration if the website upload failed
+
+If the schema was published and the migration succeeded, skip the first-install commands above. Use Node 24 in the root of the corrected release with its built files and CLI installed. Check the local release first, then inspect the same bot in read-only mode.
+
+```sh
+node scripts/resume-telegram.mjs --check
+node scripts/resume-telegram.mjs --status
+```
+
+Use a private terminal. For `--status` and the interactive command below, enter the bot's **Serverless → CLI Access → Access token** only at the hidden prompt. If the release is already live, verify its URL and proceed to step 5. Run the interactive command only when the bot is ready to resume and deployment is approved.
+
+```sh
+node scripts/resume-telegram.mjs
+```
+
+Confirm the displayed bot ID before typing `RESUME app<id>` with its actual digits. The script requires the exact AUVREN schema as the only deployed module, no pending database changes, no existing site or schedules, and an unchanged revision. It publishes only the library, endpoint and website. It never pushes the schema or applies a migration. If a check fails or the connection drops, repeat `--status` and review the result before retrying. Avoid force pushes.
 
 ## 5. Set the Main Mini App
 
